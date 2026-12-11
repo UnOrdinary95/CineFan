@@ -64,20 +64,6 @@ CREATE TABLE Photo(
    CHECK ((id_personne IS NULL) != (id_oeuvre IS NULL))
 );
 
-CREATE TABLE Realiser(
-   id_personne INT NOT NULL REFERENCES Personne(id_personne) ON DELETE CASCADE,
-   id_oeuvre INT NOT NULL REFERENCES Oeuvre(id_oeuvre) ON DELETE CASCADE,
-   PRIMARY KEY(id_personne, id_oeuvre)
-);
-
-CREATE TABLE Jouer(
-   id_personne INT NOT NULL REFERENCES Personne(id_personne) ON DELETE CASCADE,
-   id_oeuvre INT NOT NULL REFERENCES Oeuvre(id_oeuvre) ON DELETE CASCADE,
-   id_personnage INT NOT NULL REFERENCES Personnage(id_personnage) ON DELETE CASCADE,
-   type_role VARCHAR(20) NOT NULL CHECK (type_role IN ('interpretation', 'doublage')),
-   PRIMARY KEY(id_personne, id_oeuvre, id_personnage)
-);
-
 CREATE TABLE Apprecier(
    id_oeuvre INT NOT NULL REFERENCES Oeuvre(id_oeuvre) ON DELETE CASCADE,
    id_utilisateur INT NOT NULL REFERENCES Utilisateur(id_utilisateur) ON DELETE CASCADE,
@@ -117,6 +103,26 @@ CREATE TABLE Film(
    id_saga INT REFERENCES Saga(id_saga) ON DELETE SET NULL
 );
 
+CREATE TABLE Realiser(
+   id_personne INT NOT NULL REFERENCES Personne(id_personne) ON DELETE CASCADE,
+   id_film INT REFERENCES Film(id_film) ON DELETE CASCADE,
+   id_saison INT REFERENCES Saison(id_saison) ON DELETE CASCADE,
+   CHECK ((id_film IS NULL) != (id_saison IS NULL)),
+   UNIQUE (id_personne, id_film),
+   UNIQUE (id_personne, id_saison)
+);
+
+CREATE TABLE Jouer(
+   id_personne INT NOT NULL REFERENCES Personne(id_personne) ON DELETE CASCADE,
+   id_personnage INT NOT NULL REFERENCES Personnage(id_personnage) ON DELETE CASCADE,
+   id_film INT REFERENCES Film(id_film) ON DELETE CASCADE,
+   id_saison INT REFERENCES Saison(id_saison) ON DELETE CASCADE,
+   type_role VARCHAR(20) NOT NULL CHECK (type_role IN ('interpretation', 'doublage')),
+   CHECK ((id_film IS NULL) != (id_saison IS NULL)),
+   UNIQUE (id_personne, id_personnage, id_film),
+   UNIQUE (id_personne, id_personnage, id_saison)
+);
+
 CREATE TABLE Commentaire(
    id_commentaire SERIAL PRIMARY KEY,
    texte TEXT NOT NULL,
@@ -134,11 +140,11 @@ CREATE TABLE Commentaire(
 -- Pour chaque acteur et pour chaque genre, le nombre de volets de type film dans lesquels
 -- il a joué, avec un tri par nombre de films décroissant.
 CREATE VIEW nb_films_par_acteur_genre AS (
-    SELECT id_personne, id_genre, COUNT(DISTINCT jouer.id_oeuvre) AS nb_films FROM Jouer
-    JOIN Film ON jouer.id_oeuvre = film.id_film
-    JOIN Classer ON film.id_film = classer.id_oeuvre
-    GROUP BY id_personne, id_genre
-    ORDER BY nb_films DESC
+    SELECT j.id_personne, cl.id_genre, COUNT(DISTINCT j.id_film) AS nb_films
+    FROM Jouer j
+    JOIN Classer cl ON cl.id_oeuvre = j.id_film
+    WHERE j.id_film IS NOT NULL
+    GROUP BY j.id_personne, cl.id_genre
 );
 
 -- Pour chaque utilisateur, le nombre de commentaires rédigés et le nombre d’œuvres
@@ -224,19 +230,20 @@ INSERT INTO Film (id_film, id_saga) VALUES
 (3, 1),
 (4, NULL);
 
-INSERT INTO Realiser (id_personne, id_oeuvre) VALUES
-(2, 1),
-(2, 3),
-(3, 2),
-(1, 4);
+INSERT INTO Realiser (id_personne, id_film, id_saison) VALUES
+(2, 1, NULL),
+(2, 3, NULL),
+(3, NULL, 1),
+(1, 4, NULL);
 
-INSERT INTO Jouer (id_personne, id_oeuvre, id_personnage, type_role) VALUES
-(1, 1, 1, 'interpretation'),
-(1, 1, 2, 'doublage'),
-(1, 3, 1, 'interpretation'),
-(1, 4, 1, 'interpretation'),
-(2, 3, 3, 'interpretation'),
-(3, 2, 3, 'interpretation');
+INSERT INTO Jouer (id_personne, id_personnage, id_film, id_saison, type_role) VALUES
+(1, 1, 1, NULL, 'interpretation'),
+(1, 2, 1, NULL, 'doublage'),
+(1, 1, 3, NULL, 'interpretation'),
+(1, 1, 4, NULL, 'interpretation'),
+(2, 3, 3, NULL, 'interpretation'),
+(3, 3, NULL, 1, 'interpretation'),
+(3, 1, NULL, 2, 'interpretation');
 
 INSERT INTO Apprecier (id_oeuvre, id_utilisateur) VALUES
 (1, 1),

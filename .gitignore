@@ -3,3 +3,4 @@ private/
 __pycache__/
 .ruff_cache/
 AGENTS.md
+.DS_Store
