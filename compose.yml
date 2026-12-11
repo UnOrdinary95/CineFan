@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17
+    restart: "no"
+    environment:
+      POSTGRES_USER: cinefan
+      POSTGRES_PASSWORD: cinefan
+      POSTGRES_DB: cinefan
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./dump.sql:/docker-entrypoint-initdb.d/dump.sql:ro
+
+volumes:
+  pgdata:
