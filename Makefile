@@ -1,4 +1,4 @@
-.PHONY: setup run format lint db-up db-down db-reset db-psql
+.PHONY: setup run watch format lint db-up db-down db-reset db-psql
 
 db-up:
 	docker compose up -d
@@ -19,6 +19,9 @@ setup:
 
 run:
 	.venv/bin/python main.py
+
+watch:
+	.venv/bin/flask --app main run --debug
 
 format:
 	.venv/bin/ruff format .

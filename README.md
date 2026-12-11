@@ -24,6 +24,7 @@ La base écoute sur `127.0.0.1:5433` (utilisateur, mot de passe et base : `cinef
 | --------------- | ------------------------------------------------------------------- |
 | `make setup`    | Crée `.venv` et installe `requirements.txt`.                        |
 | `make run`      | Lance `main.py` avec le Python du venv.                             |
+| `make watch`    | Lance le serveur en mode debug, avec rechargement automatique.      |
 | `make format`   | Formate le Python (ruff) et les templates Jinja (djlint).           |
 | `make lint`     | Vérifie le Python (ruff) et les templates Jinja (djlint).           |
 | `make db-up`    | Lance le conteneur PostgreSQL en arrière-plan.                      |
