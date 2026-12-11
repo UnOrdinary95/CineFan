@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block titre %}CinéFan{% endblock %}</title>
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/style.css') }}">
+    </head>
+    <body>
+        <header>
+            <div class="conteneur entete">
+                <a class="logo" href="{{ url_for('main.index') }}">CinéFan</a>
+                <nav>
+                    <a href="{{ url_for('main.index') }}">Se connecter</a>
+                    <a href="{{ url_for('main.index') }}">S'inscrire</a>
+                </nav>
+            </div>
+        </header>
+        <main class="conteneur">
+            {% for categorie, message in get_flashed_messages(with_categories=true) %}
+                <div class="{{ categorie }}">{{ message }}</div>
+            {% endfor %}
+            {% block contenu %}{% endblock %}
+        </main>
+        <footer>
+            <div class="conteneur">
+                © 2026 CinéFan, Hernani CASTRO DE ALMEIDA et Assale KONIN.
+                L2 Informatique Université Gustave Eiffel.
+            </div>
+        </footer>
+    </body>
+</html>
