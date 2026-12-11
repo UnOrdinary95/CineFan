@@ -36,87 +36,87 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 
 ### 1. Migration du prototype
 
-| Tâche | Responsable |
-| --- | --- |
-| Passer `app.py` en blueprints (`auth`, `oeuvres`) et déplacer le SQL dans `queries/` | UnOrdinary |
-| Adapter au `NamedTupleCursor` et à l'autocommit désactivé | UnOrdinary |
-| Corriger `connect()` non défini dans les `except UniqueViolation` | UnOrdinary |
-| Ajouter `passlib` et `bcrypt` à `requirements.txt`, vérifier leur compatibilité | UnOrdinary |
-| `secret_key` hors du code en clair, retirer `debug=True` | UnOrdinary |
-| Intégrer les données MCU dans `dump.sql` (sans le `TRUNCATE`) et corriger les chemins des affiches | UnOrdinary |
-| Remplacer les faux mots de passe du dump par de vrais hashs bcrypt | UnOrdinary |
-| Relire la version migrée de son code | Olredytaken |
+| Tâche | Responsable | Fait | Note |
+| --- | --- | --- | --- |
+| Passer `app.py` en blueprints (`auth`, `oeuvres`) et déplacer le SQL dans `queries/` | UnOrdinary | non | |
+| Adapter au `NamedTupleCursor` et à l'autocommit désactivé | UnOrdinary | non | |
+| Corriger `connect()` non défini dans les `except UniqueViolation` | UnOrdinary | non | |
+| Ajouter `passlib` et `bcrypt` à `requirements.txt`, vérifier leur compatibilité | UnOrdinary | non | |
+| `secret_key` hors du code en clair, retirer `debug=True` | UnOrdinary | non | |
+| Intégrer les données MCU dans `dump.sql` (sans le `TRUNCATE`) et corriger les chemins des affiches | UnOrdinary | non | |
+| Remplacer les faux mots de passe du dump par de vrais hashs bcrypt | UnOrdinary | non | |
+| Relire la version migrée de son code | Olredytaken | non | |
 
 ### 2. Templates et ergonomie
 
-| Tâche | Responsable |
-| --- | --- |
-| `base.html` (héritage) : en-tête, navigation, flash, pied de page | UnOrdinary |
-| Navigation sans cul-de-sac, aucun identifiant à saisir dans une URL | UnOrdinary |
-| Pages d'erreur 404 (œuvre, personne, utilisateur introuvable) | UnOrdinary |
+| Tâche | Responsable | Fait | Note |
+| --- | --- | --- | --- |
+| `base.html` (héritage) : en-tête, navigation, flash, pied de page | UnOrdinary | oui | |
+| Navigation sans cul-de-sac, aucun identifiant à saisir dans une URL | UnOrdinary | non | À faire au fur et à mesure de chaque page, puis à vérifier sur tout le site à la toute fin. |
+| Pages d'erreur 404 (œuvre, personne, utilisateur introuvable) | UnOrdinary | oui | |
 
 ### 3. Œuvres, volets, genres (partie de référence)
 
-| Tâche | Responsable |
-| --- | --- |
-| Recherche d'œuvre par titre (formulaire GET) | UnOrdinary |
-| Filtre ou navigation par genre | UnOrdinary |
-| Fiche œuvre : type, genres, réalisateurs, saga, liens suite/spin-off | UnOrdinary |
-| Fiche série (saisons et dates) et fiche saga (films par date) | UnOrdinary |
-| Création d'une œuvre (film ou série) avec ses genres, en une transaction | UnOrdinary |
-| Ajout d'une saison à une série, d'un film à une saga | UnOrdinary |
-| Saisie d'un lien suite / spin-off entre deux œuvres | UnOrdinary |
-| Anti-doublon à la création (titre + date) avec message clair | UnOrdinary |
+| Tâche | Responsable | Fait | Note |
+| --- | --- | --- | --- |
+| Recherche d'œuvre par titre (formulaire GET) | UnOrdinary | non | |
+| Filtre ou navigation par genre | UnOrdinary | non | |
+| Fiche œuvre : type, genres, réalisateurs, saga, liens suite/spin-off | UnOrdinary | non | |
+| Fiche série (saisons et dates) et fiche saga (films par date) | UnOrdinary | non | |
+| Création d'une œuvre (film ou série) avec ses genres, en une transaction | UnOrdinary | non | |
+| Ajout d'une saison à une série, d'un film à une saga | UnOrdinary | non | |
+| Saisie d'un lien suite / spin-off entre deux œuvres | UnOrdinary | non | |
+| Anti-doublon à la création (titre + date) avec message clair | UnOrdinary | non | |
 
 ### 4. Personnes (acteurs / réalisateurs)
 
-| Tâche | Responsable |
-| --- | --- |
-| Fiche personne : filmographie (acteur et réalisateur), photos | Olredytaken |
-| Création d'une fiche personne avec anti-doublon | Olredytaken |
-| Ajout au casting (personnage, interprétation ou doublage) | Olredytaken |
-| Ajout d'un réalisateur à une œuvre | Olredytaken |
-| Ajout de photos liées à une personne ou à une œuvre | Olredytaken |
+| Tâche | Responsable | Fait | Note |
+| --- | --- | --- | --- |
+| Fiche personne : filmographie (acteur et réalisateur), photos | Olredytaken | non | |
+| Création d'une fiche personne avec anti-doublon | Olredytaken | non | |
+| Ajout au casting (personnage, interprétation ou doublage) | Olredytaken | non | |
+| Ajout d'un réalisateur à une œuvre | Olredytaken | non | |
+| Ajout de photos liées à une personne ou à une œuvre | Olredytaken | non | |
 
 ### 5. Commentaires et favoris
 
-| Tâche | Responsable |
-| --- | --- |
-| Commenter une saison (le prototype ne gère que les films) | Olredytaken |
-| Afficher les commentaires par volet (film ou saison) | Olredytaken |
-| Ajouter / retirer une œuvre des favoris | Olredytaken |
-| Page profil publique : favoris et commentaires | Olredytaken |
+| Tâche | Responsable | Fait | Note |
+| --- | --- | --- | --- |
+| Commenter une saison (le prototype ne gère que les films) | Olredytaken | non | |
+| Afficher les commentaires par volet (film ou saison) | Olredytaken | non | |
+| Ajouter / retirer une œuvre des favoris | Olredytaken | non | |
+| Page profil publique : favoris et commentaires | Olredytaken | non | |
 
 ### 6. Modération
 
-| Tâche | Responsable |
-| --- | --- |
-| Panneau de modération migré (bannir/débannir, supprimer un commentaire) | UnOrdinary |
-| Modifier le synopsis d'une œuvre | UnOrdinary |
-| Vérifier le bannissement à chaque requête, pas seulement à la connexion | UnOrdinary |
-| Supprimer un commentaire depuis la fiche de l'œuvre | UnOrdinary |
+| Tâche | Responsable | Fait | Note |
+| --- | --- | --- | --- |
+| Panneau de modération migré (bannir/débannir, supprimer un commentaire) | UnOrdinary | non | |
+| Modifier le synopsis d'une œuvre | UnOrdinary | non | |
+| Vérifier le bannissement à chaque requête, pas seulement à la connexion | UnOrdinary | non | |
+| Supprimer un commentaire depuis la fiche de l'œuvre | UnOrdinary | non | |
 
 ### 7. Statistiques
 
-| Tâche | Responsable |
-| --- | --- |
-| Nombre d'œuvres par réalisateur | Olredytaken |
-| Nombre moyen de messages par jour, global et par utilisateur | Olredytaken |
-| Indicateur 1 : films par acteur et par genre (sortir le `ORDER BY` de la vue) | UnOrdinary |
-| Indicateur 2 : commentaires et œuvres distinctes par utilisateur | Olredytaken |
-| Indicateur 3 : moyenne de commentaires par utilisateur et par genre | UnOrdinary |
-| Page statistiques avec noms au lieu des identifiants | UnOrdinary |
+| Tâche | Responsable | Fait | Note |
+| --- | --- | --- | --- |
+| Nombre d'œuvres par réalisateur | Olredytaken | non | |
+| Nombre moyen de messages par jour, global et par utilisateur | Olredytaken | non | |
+| Indicateur 1 : films par acteur et par genre (sortir le `ORDER BY` de la vue) | UnOrdinary | non | |
+| Indicateur 2 : commentaires et œuvres distinctes par utilisateur | Olredytaken | non | |
+| Indicateur 3 : moyenne de commentaires par utilisateur et par genre | UnOrdinary | non | |
+| Page statistiques avec noms au lieu des identifiants | UnOrdinary | non | |
 
 ### 8. Base de données
 
-| Tâche | Responsable |
-| --- | --- |
-| Compléter les données (séries, spin-off, coréalisation, acteur réalisateur, changement de personnage, doublage) | UnOrdinary |
-| Documenter les limites du modèle (casting par saison, œuvre à la fois film et série) | UnOrdinary |
-| Produire le `dump.sql` final | UnOrdinary |
+| Tâche | Responsable | Fait | Note |
+| --- | --- | --- | --- |
+| Compléter les données (séries, spin-off, coréalisation, acteur réalisateur, changement de personnage, doublage) | UnOrdinary | non | |
+| Documenter les limites du modèle (casting par saison, œuvre à la fois film et série) | UnOrdinary | en partie | Documenté dans `notes/limite_casting_saison.md`. Reste à empêcher côté site qu'une œuvre soit à la fois film et série. |
+| Produire le `dump.sql` final | UnOrdinary | non | |
 
 ### 9. À la fin, quand toutes les fonctionnalités sont faites
 
-| Tâche | Responsable |
-| --- | --- |
-| Feuille CSS commune dans `static/` (supprimer les styles inline) | |
+| Tâche | Responsable | Fait | Note |
+| --- | --- | --- | --- |
+| Feuille CSS commune dans `static/` (supprimer les styles inline) | UnOrdinary | non | |
