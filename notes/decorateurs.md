@@ -1,0 +1,9 @@
+# Décorateurs (utils/decorateurs_utils.py)
+
+- Un décorateur est une fonction qui reçoit une autre fonction (ici une route Flask) et en renvoie une nouvelle qui l'enveloppe, pour ajouter un comportement sans modifier la route.
+- Il sert à contrôler l'accès : juste avant d'exécuter la route, on vérifie une condition. Si elle est remplie, on laisse la route s'exécuter ; sinon on la refuse (message `flash` et redirection).
+- `connexion_requise` vérifie que l'utilisateur est connecté (`id_utilisateur` présent dans la session, créé par la route de connexion).
+- Un futur décorateur de modération suivra le même modèle : vérifier que l'utilisateur est modérateur. Le rôle sera relu dans la base à chaque requête, pas dans la session, pour qu'un changement de droits ou un bannissement s'applique tout de suite.
+- Structure : la fonction du décorateur reçoit la route, `enveloppe(*args, **kwargs)` fait la vérification puis appelle la route avec les mêmes arguments, et le décorateur renvoie `enveloppe`.
+- `@wraps(fonction)` fait garder à l'enveloppe le nom de la route : sans lui, Flask voit plusieurs routes nommées `enveloppe` et refuse de les enregistrer.
+- Usage : `@bp.route(...)` au-dessus, puis `@connexion_requise`, pour que Flask enregistre la route déjà protégée.
