@@ -11,12 +11,33 @@ Projet de bases de données (L2 Informatique, Université Gustave Eiffel), réal
 ## Démarrage rapide
 
 ```bash
-make setup    # crée .venv et installe les dépendances
-make db-up    # lance PostgreSQL et charge dump.sql
-make run      # lance le serveur Flask
+make setup                  # crée .venv et installe les dépendances
+cp .env.example .env        # puis renseigner SECRET_KEY (voir Configuration)
+make db-up                  # lance PostgreSQL et charge dump.sql
+make run                    # lance le serveur Flask (ou make watch, avec rechargement automatique)
 ```
 
 La base écoute sur `127.0.0.1:5433` (utilisateur, mot de passe et base : `cinefan`).
+
+## Configuration (.env)
+
+Le fichier `.env` n'est pas versionné : chaque développeur crée le sien à la racine du projet, à partir de `.env.example`.
+
+| Variable     | Rôle                                                                                         |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| `SECRET_KEY` | Clé qui signe les cookies de session (connexion, messages `flash`). Valeur longue et aléatoire. |
+
+Sans `SECRET_KEY`, le site fonctionne mais génère une clé aléatoire à chaque démarrage : toutes les sessions sont perdues à chaque redémarrage du serveur, et avec `make watch` à chaque sauvegarde d'un fichier. Une clé fixe dans le `.env` rend la session persistante.
+
+Pour générer une clé :
+
+```bash
+python3 -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Copier le résultat dans `.env` : `SECRET_KEY=<clé générée>`.
+
+Le `.env` est lu par `make run` comme par `make watch` : `main.py` le charge avec `python-dotenv`. Si ce paquet n'est pas installé, le site démarre quand même, avec une clé aléatoire.
 
 ## Commandes du Makefile
 
