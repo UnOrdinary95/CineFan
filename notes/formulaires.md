@@ -7,11 +7,13 @@
 - `""` est falsy en Python, donc `if not pseudo` attrape aussi le champ vide.
 - `.strip()` enlève les espaces au début et à la fin. Sans lui, un pseudo composé d'espaces passe le test, et `"bob "` et `"bob"` seraient deux comptes différents.
 
-## Vérifier les tailles aussi côté serveur
+## Tailles et contrôles côté serveur
 
-- Les `maxlength` et `required` du HTML ne protègent que l'utilisateur honnête : on peut envoyer la requête sans passer par le formulaire.
-- La route revérifie donc les longueurs (pseudo 30, email 254, mot de passe 72 octets). Sans ça, un pseudo trop long provoque une erreur 500 de la base.
-- Principe du cours : « On ne fait JAMAIS confiance à une donnée rentrée par l'utilisateur » (`psycopg_cm.pdf`, page 15 du PDF, diapo 10/12).
+- Les tailles sont limitées par le HTML (`maxlength`, `min`, `max`, `required`, `type="date"`) : un utilisateur qui passe par les pages du site ne peut pas les dépasser.
+- Le code du navigateur n'est pas fiable (il peut être contourné ou modifié) : l'inscription (`routes/auth_route.py`) revérifie donc les longueurs du pseudo (30), de l'email (254) et du mot de passe (72 octets, voir `mot_de_passe.md`). C'est l'exemple de ce principe dans le projet.
+- Ailleurs, les routes ne revérifient pas les limites du HTML : une requête envoyée à la main (curl, outils du navigateur) n'est pas un cas traité, elle provoque simplement une erreur.
+- Le serveur contrôle surtout ce que le HTML ne peut pas empêcher : champ rempli d'espaces, aucun genre coché, doublons.
+- La protection contre l'injection SQL reste obligatoire : toutes les requêtes sont paramétrées (`%s`), comme le demande le cours (`psycopg_cm.pdf`, diapo 10/12).
 
 ## Réafficher le formulaire avec `pseudo` et `email`
 
