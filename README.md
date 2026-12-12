@@ -5,12 +5,14 @@ Projet de bases de données (L2 Informatique, Université Gustave Eiffel), réal
 
 ## Prérequis
 
-- Python 3 et make
+- Git, Python 3 et make
 - Docker avec le plugin Compose
 
 ## Démarrage rapide
 
 ```bash
+git clone https://github.com/UnOrdinary95/CineFan.git
+cd CineFan
 make setup                  # crée .venv et installe les dépendances
 cp .env.example .env        # puis renseigner SECRET_KEY (voir Configuration)
 make db-up                  # lance PostgreSQL et charge dump.sql
