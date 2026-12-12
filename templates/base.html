@@ -11,10 +11,21 @@
         <header>
             <div class="conteneur entete">
                 <a class="logo" href="{{ url_for('main.index') }}">CinéFan</a>
-                <nav>
-                    <a href="{{ url_for('main.index') }}">Se connecter</a>
-                    <a href="{{ url_for('main.index') }}">S'inscrire</a>
-                </nav>
+                {% block navigation %}
+                    <nav>
+                        {% if session.get("pseudo") %}
+                            <span>{{ session['pseudo'] }}</span>
+                            <form class="formulaire-en-ligne"
+                                  method="post"
+                                  action="{{ url_for('auth.deconnexion') }}">
+                                <button type="submit">Se déconnecter</button>
+                            </form>
+                        {% else %}
+                            <a href="{{ url_for('auth.connexion') }}">Se connecter</a>
+                            <a href="{{ url_for('auth.inscription') }}">S'inscrire</a>
+                        {% endif %}
+                    </nav>
+                {% endblock %}
             </div>
         </header>
         <main class="conteneur">

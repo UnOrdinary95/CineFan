@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titre %}Connexion - CinéFan{% endblock %}
+{% block navigation %}{% endblock %}
+{% block contenu %}
+    <h1>Connexion</h1>
+    <form method="post" action="{{ url_for('auth.connexion') }}">
+        <p>
+            <label for="pseudo">Pseudo</label>
+            <br>
+            <input type="text"
+                   id="pseudo"
+                   name="pseudo"
+                   maxlength="30"
+                   value="{{ pseudo or '' }}"
+                   required>
+        </p>
+        <p>
+            <label for="mot_de_passe">Mot de passe</label>
+            <br>
+            <input type="password" id="mot_de_passe" name="mot_de_passe" required>
+        </p>
+        <p>
+            <button type="submit">Se connecter</button>
+        </p>
+    </form>
+    <p>
+        Pas encore de compte ? <a href="{{ url_for('auth.inscription') }}">S'inscrire</a>
+    </p>
+    <p>
+        <a href="{{ url_for('main.index') }}">Retour à l'accueil</a>
+    </p>
+{% endblock %}

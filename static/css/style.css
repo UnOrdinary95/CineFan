@@ -35,6 +35,11 @@ header {
   margin-left: 1rem;
 }
 
+.formulaire-en-ligne {
+  display: inline;
+  margin-left: 1rem;
+}
+
 main {
   flex: 1;
 }
