@@ -76,6 +76,8 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 
 ### 3. Œuvres, volets, genres (partie de référence)
 
+Cette partie couvre la création et la lecture. La modification et la suppression d'une œuvre sont réservées aux modérateurs : voir la section 6.
+
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
 | Recherche d'œuvre par titre (formulaire GET) | UnOrdinary | oui | Accueil et page d'un genre (`?q=`), insensible à la casse, sans pagination. |
@@ -88,6 +90,8 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 | Anti-doublon à la création (titre + date) avec message clair | UnOrdinary | oui | `UNIQUE (titre, date_parution)` + `flash`. Date obligatoire (un `NULL` échapperait à l'unicité). Saga : vérification dans la route, sans contrainte en base. |
 
 ### 4. Personnes (acteurs / réalisateurs)
+
+Cette partie couvre la création et la lecture. La modification et la suppression d'une personne sont réservées aux modérateurs : voir la section 6.
 
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
@@ -103,6 +107,7 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 | --- | --- | --- | --- |
 | Commenter une saison (le prototype ne gère que les films) | Olredytaken | non | |
 | Afficher les commentaires par volet (film ou saison) | Olredytaken | non | |
+| Supprimer son propre commentaire (DELETE) | Olredytaken | non | L'utilisateur supprime ses commentaires. Le modérateur peut supprimer n'importe lequel : voir la section 6. |
 | Ajouter / retirer une œuvre des favoris | Olredytaken | non | |
 | Page profil publique : favoris et commentaires | Olredytaken | non | |
 
@@ -112,9 +117,12 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 | --- | --- | --- | --- |
 | Panneau de modération migré (bannir/débannir, supprimer un commentaire) | UnOrdinary | non | |
 | Compte super admin : créer et rétrograder des modérateurs | UnOrdinary | non | Idée décrite dans `notes/super_admin.md`. Pas de modérateur créable depuis le site pour l'instant. |
-| Modifier le synopsis d'une œuvre | UnOrdinary | non | |
+| Modifier une fiche d'œuvre : titre, date, genres, synopsis, saisons, saga, lien (UPDATE) | UnOrdinary | non | Réservé aux modérateurs, comme la modification de la description demandée par le sujet. |
+| Modifier une fiche de personne : nom, prénom, naissance (UPDATE) | UnOrdinary | non | Réservé aux modérateurs. |
+| Supprimer une personne (DELETE) | UnOrdinary | non | Réservé aux modérateurs. En cascade : son casting, ses réalisations et ses photos disparaissent aussi. |
+| Supprimer une œuvre (DELETE) | UnOrdinary | non | Réservé aux modérateurs. La suppression est en cascade : commentaires, favoris, casting, saisons et photos de l'œuvre disparaissent aussi. |
 | Vérifier le bannissement à chaque requête, pas seulement à la connexion | UnOrdinary | non | À faire avec le décorateur de modération : relire le statut et le rôle dans la base (voir `notes/decorateurs.md`). |
-| Supprimer un commentaire depuis la fiche de l'œuvre | UnOrdinary | non | |
+| Supprimer un commentaire quel que soit son auteur, depuis la fiche de l'œuvre (DELETE) | UnOrdinary | non | Réservé aux modérateurs. L'utilisateur supprime seulement les siens : voir la section 5. |
 
 ### 7. Statistiques
 
