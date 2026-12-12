@@ -1,0 +1,1 @@
+Mot de passe limité à 72 octets (pas 72 caractères) : bcrypt ignore tout ce qui dépasse, donc la route d'inscription refuse au lieu de tronquer en silence. Source : https://passlib.readthedocs.io/en/stable/lib/passlib.hash.bcrypt.html

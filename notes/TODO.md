@@ -18,6 +18,16 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 | Structure `routes/` (blueprints) et `queries/`, première route `accueil` | UnOrdinary |
 | `README.md`, `.gitignore`, dépôt GitHub privé | UnOrdinary |
 
+### Authentification (migrée du prototype)
+
+| Tâche | Auteur |
+| --- | --- |
+| Inscription : formulaire POST, validation des champs et des tailles côté serveur, hachage bcrypt, anti-doublon pseudo/email | UnOrdinary |
+| Connexion et déconnexion : session, refus des comptes bannis, message identique pour pseudo inconnu et mauvais mot de passe | UnOrdinary |
+| Messages `flash` et en-tête selon l'état de connexion | UnOrdinary |
+| `.env`, `.env.example`, `SECRET_KEY` et `python-dotenv` | UnOrdinary |
+| Typage des lignes de la base (`NamedTuple`) | UnOrdinary |
+
 ### Prototype (`private/projet_binome_copie/`, à migrer : voir section 1)
 
 | Tâche | Auteur |
@@ -38,11 +48,11 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
-| Passer `app.py` en blueprints (`auth`, `oeuvres`) et déplacer le SQL dans `queries/` | UnOrdinary | non | |
-| Adapter au `NamedTupleCursor` et à l'autocommit désactivé | UnOrdinary | non | |
-| Corriger `connect()` non défini dans les `except UniqueViolation` | UnOrdinary | non | |
-| Ajouter `passlib` et `bcrypt` à `requirements.txt`, vérifier leur compatibilité | UnOrdinary | non | |
-| `secret_key` hors du code en clair, retirer `debug=True` | UnOrdinary | non | |
+| Passer `app.py` en blueprints (`auth`, `oeuvres`) et déplacer le SQL dans `queries/` | UnOrdinary | en partie | Fait pour `auth` (inscription, connexion, déconnexion). Reste `oeuvres`. |
+| Adapter au `NamedTupleCursor` et à l'autocommit désactivé | UnOrdinary | en partie | Fait pour l'authentification. Reste les œuvres, les commentaires et la modération. |
+| Corriger `connect()` non défini dans les `except UniqueViolation` | UnOrdinary | oui | Code réécrit : la route n'appelle plus `connect()` directement. |
+| Ajouter `passlib` et `bcrypt` à `requirements.txt`, vérifier leur compatibilité | UnOrdinary | oui | Testé avec passlib 1.9.6 et bcrypt 5.1.0. `python-dotenv` ajouté aussi. |
+| `secret_key` hors du code en clair, retirer `debug=True` | UnOrdinary | oui | `SECRET_KEY` lue dans `.env` (voir `README.md`). Plus de `debug=True`. |
 | Intégrer les données MCU dans `dump.sql` (sans le `TRUNCATE`) et corriger les chemins des affiches | UnOrdinary | non | |
 | Remplacer les faux mots de passe du dump par de vrais hashs bcrypt | UnOrdinary | non | |
 | Relire la version migrée de son code | Olredytaken | non | |
