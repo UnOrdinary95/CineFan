@@ -28,6 +28,15 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 | `.env`, `.env.example`, `SECRET_KEY` et `python-dotenv` | UnOrdinary |
 | Typage des lignes de la base (`NamedTuple`) | UnOrdinary |
 
+### Données et documentation
+
+| Tâche | Auteur |
+| --- | --- |
+| Casting et réalisation par saison (`id_film` / `id_saison` en OU exclusif) | UnOrdinary |
+| Jeu de données : 28 œuvres, 36 personnes, 112 lignes de casting, vérifié sur Wikidata et Wikipédia | UnOrdinary |
+| Images 400x600 (affiches et portraits) | UnOrdinary |
+| Notes de documentation dans `notes/` | UnOrdinary |
+
 ### Prototype (`private/projet_binome_copie/`, à migrer : voir section 1)
 
 | Tâche | Auteur |
@@ -48,13 +57,13 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
-| Passer `app.py` en blueprints (`auth`, `oeuvres`) et déplacer le SQL dans `queries/` | UnOrdinary | en partie | Fait pour `auth` (inscription, connexion, déconnexion). Reste `oeuvres`. |
-| Adapter au `NamedTupleCursor` et à l'autocommit désactivé | UnOrdinary | en partie | Fait pour l'authentification. Reste les œuvres, les commentaires et la modération. |
+| Passer `app.py` en blueprints (`auth`, `oeuvres`) et déplacer le SQL dans `queries/` | UnOrdinary | oui | Blueprints `auth`, `main`, `genres` et `oeuvres`. Le panneau de modération viendra avec la section 6. |
+| Adapter au `NamedTupleCursor` et à l'autocommit désactivé | UnOrdinary | en partie | Fait pour l'authentification et les œuvres. Reste les commentaires et la modération. |
 | Corriger `connect()` non défini dans les `except UniqueViolation` | UnOrdinary | oui | Code réécrit : la route n'appelle plus `connect()` directement. |
 | Ajouter `passlib` et `bcrypt` à `requirements.txt`, vérifier leur compatibilité | UnOrdinary | oui | Testé avec passlib 1.9.6 et bcrypt 5.1.0. `python-dotenv` ajouté aussi. |
 | `secret_key` hors du code en clair, retirer `debug=True` | UnOrdinary | oui | `SECRET_KEY` lue dans `.env` (voir `README.md`). Plus de `debug=True`. |
 | Intégrer les données MCU dans `dump.sql` (sans le `TRUNCATE`) et corriger les chemins des affiches | UnOrdinary | oui | 21 films du binôme, avec affiches recadrées en 400x600, réalisateurs, casting et saga. Insertions réécrites pour le schéma actuel (`id_film`, `id_saison`). |
-| Remplacer les faux mots de passe du dump par de vrais hashs bcrypt | UnOrdinary | non | |
+| Remplacer les faux mots de passe du dump par de vrais hashs bcrypt | UnOrdinary | non | Reporté jusqu'à ce que tous les types d'utilisateurs existent. Un hash invalide fait aussi planter la connexion (erreur 500) : à traiter dans `verifier`. |
 | Relire la version migrée de son code | Olredytaken | non | |
 
 ### 2. Templates et ergonomie
@@ -62,7 +71,7 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
 | `base.html` (héritage) : en-tête, navigation, flash, pied de page | UnOrdinary | oui | |
-| Navigation sans cul-de-sac, aucun identifiant à saisir dans une URL | UnOrdinary | non | À faire au fur et à mesure de chaque page, puis à vérifier sur tout le site à la toute fin. |
+| Navigation sans cul-de-sac, aucun identifiant à saisir dans une URL | UnOrdinary | en partie | Liens de retour présents sur l'inscription, la connexion, la création, un genre et la fiche. À compléter avec les nouvelles pages, puis à vérifier sur tout le site à la fin. |
 | Pages d'erreur 404 (œuvre, personne, utilisateur introuvable) | UnOrdinary | oui | |
 
 ### 3. Œuvres, volets, genres (partie de référence)
@@ -102,8 +111,9 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
 | Panneau de modération migré (bannir/débannir, supprimer un commentaire) | UnOrdinary | non | |
+| Compte super admin : créer et rétrograder des modérateurs | UnOrdinary | non | Idée décrite dans `notes/super_admin.md`. Pas de modérateur créable depuis le site pour l'instant. |
 | Modifier le synopsis d'une œuvre | UnOrdinary | non | |
-| Vérifier le bannissement à chaque requête, pas seulement à la connexion | UnOrdinary | non | |
+| Vérifier le bannissement à chaque requête, pas seulement à la connexion | UnOrdinary | non | À faire avec le décorateur de modération : relire le statut et le rôle dans la base (voir `notes/decorateurs.md`). |
 | Supprimer un commentaire depuis la fiche de l'œuvre | UnOrdinary | non | |
 
 ### 7. Statistiques
@@ -122,7 +132,7 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
 | Compléter les données (séries, spin-off, coréalisation, acteur réalisateur, changement de personnage, doublage) | UnOrdinary | oui | Séries (Breaking Bad, Better Call Saul, TWD, Kaamelott, What If...?), films d'animation avec doublage, spin-off, coréalisation, acteur-réalisateur. Reste à tester les cas de la partie 4. |
-| Documenter les limites du modèle (casting par saison, œuvre à la fois film et série) | UnOrdinary | en partie | Documenté dans `notes/limite_casting_saison.md`. Reste à empêcher côté site qu'une œuvre soit à la fois film et série. |
+| Documenter les limites du modèle (casting par saison, œuvre à la fois film et série) | UnOrdinary | oui | Documenté dans `notes/limite_casting_saison.md`. Le site ne crée jamais une œuvre à la fois film et série ; la base ne l'interdit pas (limite à citer dans le rapport). |
 | Produire le `dump.sql` final | UnOrdinary | non | |
 
 ### 9. À la fin, quand toutes les fonctionnalités sont faites
