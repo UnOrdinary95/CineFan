@@ -1,4 +1,33 @@
-{% extends "base.html" %} {% block titre %}Accueil - CinéFan{% endblock %} {%
-block contenu %}
-<h1>Hello World!</h1>
+{% extends "base.html" %}
+{% block titre %}Accueil - CinéFan{% endblock %}
+{% block contenu %}
+    <h1>Films et séries</h1>
+    <form method="get" action="{{ url_for('main.index') }}">
+        <input type="search"
+               name="q"
+               value="{{ recherche }}"
+               placeholder="Rechercher une œuvre par titre">
+        <button type="submit">Rechercher</button>
+    </form>
+    <h2>Genres</h2>
+    <ul class="liste-horizontale">
+        {% for genre in genres %}
+            <li>
+                <a href="{{ url_for('genres.afficher', id_genre=genre.id_genre) }}">{{ genre.libelle }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+    <h2>
+        {% if recherche %}
+            Résultats pour « {{ recherche }} »
+        {% else %}
+            Toutes les œuvres
+        {% endif %}
+    </h2>
+    {% if session.get("id_utilisateur") %}
+        <form method="get" action="{{ url_for('oeuvres.creation') }}">
+            <button type="submit">Ajouter une œuvre</button>
+        </form>
+    {% endif %}
+    {% include "_grille_oeuvres.html" %}
 {% endblock %}

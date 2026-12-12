@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% set oeuvre = fiche.oeuvre %}
+{% set connecte = session.get('id_utilisateur') %}
+{% block titre %}{{ oeuvre.titre }} - CinéFan{% endblock %}
+{% block contenu %}
+    <p>
+        <a href="{{ url_for('main.index') }}">Retour à l'accueil</a>
+    </p>
+    <div class="fiche">
+        <img src="{{ url_for('static', filename=oeuvre.chemin_couverture or 'img/pas_d_affiche.jpg') }}"
+             alt="Affiche de {{ oeuvre.titre }}">
+        <div>
+            <h1>{{ oeuvre.titre }}</h1>
+            <p>
+                <strong>Type :</strong>
+                {% if oeuvre.type_oeuvre == "serie" %}
+                    Série
+                {% else %}
+                    Film
+                {% endif %}
+            </p>
+            <p>
+                <strong>Date de parution :</strong>
+                {% if oeuvre.date_parution %}
+                    {{ oeuvre.date_parution.strftime("%d/%m/%Y") }}
+                {% else %}
+                    inconnue
+                {% endif %}
+            </p>
+            <p>
+                <strong>Genres :</strong>
+                {% for genre in fiche.genres %}
+                    <a href="{{ url_for('genres.afficher', id_genre=genre.id_genre) }}">{{ genre.libelle }}</a>
+                    {%- if not loop.last %},{% endif %}
+                {% else %}
+                    aucun
+                {% endfor %}
+            </p>
+            <p>
+                <strong>Réalisateurs :</strong>
+                {% for personne in fiche.realisateurs %}
+                    {{ personne.prenom }} {{ personne.nom }}
+                    {%- if not loop.last %},{% endif %}
+                {% else %}
+                    non renseignés
+                {% endfor %}
+            </p>
+            {% if oeuvre.titre_saga %}
+                <p>
+                    <strong>Saga :</strong> {{ oeuvre.titre_saga }}
+                </p>
+            {% endif %}
+            {% if oeuvre.id_origine %}
+                <p>
+                    <strong>
+                        {% if oeuvre.type_lien == "spin-off" %}
+                            Spin-off de :
+                        {% else %}
+                            Suite de :
+                        {% endif %}
+                    </strong>
+                    <a href="{{ url_for('oeuvres.fiche', id_oeuvre=oeuvre.id_origine) }}">{{ oeuvre.titre_origine }}</a>
+                </p>
+            {% endif %}
+            {% if fiche.derivees %}
+                <p>
+                    <strong>Œuvres liées :</strong>
+                </p>
+                <ul>
+                    {% for derivee in fiche.derivees %}
+                        <li>
+                            <a href="{{ url_for('oeuvres.fiche', id_oeuvre=derivee.id_oeuvre) }}">{{ derivee.titre }}</a>
+                            ({{ derivee.type_lien }})
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <p>
+                <strong>Ajoutée par :</strong>
+                {% if oeuvre.pseudo_auteur %}
+                    {{ oeuvre.pseudo_auteur }}
+                {% else %}
+                    utilisateur inconnu
+                {% endif %}
+            </p>
+            <h2>Synopsis</h2>
+            <p>
+                {% if oeuvre.synopsis %}
+                    {{ oeuvre.synopsis }}
+                {% else %}
+                    Pas de synopsis.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+    {% if oeuvre.type_oeuvre == "serie" %}
+        <h2>Saisons</h2>
+        {% if fiche.saisons %}
+            <ul>
+                {% for saison in fiche.saisons %}
+                    <li>
+                        Saison {{ saison.numero }}
+                        {% if saison.date_premiere_episode %}
+                            : premier épisode le {{ saison.date_premiere_episode.strftime("%d/%m/%Y") }}
+                        {% else %}
+                            : date du premier épisode inconnue
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Aucune saison renseignée.</p>
+        {% endif %}
+        {% if connecte %}
+            <form method="post"
+                  action="{{ url_for('oeuvres.ajouter_saison', id_oeuvre=oeuvre.id_oeuvre) }}">
+                <h3>Ajouter une saison</h3>
+                <p>
+                    <label for="numero">Numéro</label>
+                    <input type="number" id="numero" name="numero" min="1" max="99" required>
+                </p>
+                <p>
+                    <label for="date_premiere_episode">Date du premier épisode</label>
+                    <input type="date" id="date_premiere_episode" name="date_premiere_episode">
+                </p>
+                <button type="submit">Ajouter la saison</button>
+            </form>
+        {% endif %}
+    {% endif %}
+    {% if oeuvre.titre_saga %}
+        <h2>Autres films de la saga {{ oeuvre.titre_saga }}</h2>
+        {% with oeuvres = fiche.films_saga %}
+            {% include "_grille_oeuvres.html" %}
+        {% endwith %}
+    {% endif %}
+    {% if connecte and oeuvre.type_oeuvre == "film" and not oeuvre.id_saga %}
+        <form method="post"
+              action="{{ url_for('oeuvres.rattacher_saga', id_oeuvre=oeuvre.id_oeuvre) }}">
+            <h3>Ajouter ce film à une saga</h3>
+            <p>
+                <label for="id_saga">Saga</label>
+                <select id="id_saga" name="id_saga">
+                    {% for saga in sagas %}<option value="{{ saga.id_saga }}">{{ saga.titre }}</option>{% endfor %}
+                    <option value="nouvelle">Nouvelle saga</option>
+                </select>
+            </p>
+            <p>
+                <label for="titre_saga">Titre de la nouvelle saga</label>
+                <input type="text" id="titre_saga" name="titre_saga" maxlength="255">
+            </p>
+            <button type="submit">Ajouter à la saga</button>
+        </form>
+    {% endif %}
+    {% if connecte and not oeuvre.id_origine %}
+        <form method="post"
+              action="{{ url_for('oeuvres.ajouter_lien', id_oeuvre=oeuvre.id_oeuvre) }}">
+            <h3>Indiquer l'œuvre dont celle-ci est issue</h3>
+            <p>
+                <label for="type_lien">Lien</label>
+                <select id="type_lien" name="type_lien">
+                    {% for type_lien in types_lien %}<option value="{{ type_lien }}">{{ type_lien }}</option>{% endfor %}
+                </select>
+                <label for="id_origine">de</label>
+                <select id="id_origine" name="id_origine" required>
+                    {% for autre in oeuvres_pour_lien %}
+                        <option value="{{ autre.id_oeuvre }}">
+                            {{ autre.titre }}
+                            {% if autre.date_parution %}({{ autre.date_parution.year }}){% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </p>
+            <button type="submit">Ajouter le lien</button>
+        </form>
+    {% endif %}
+    {% if not connecte %}
+        <p>
+            <a href="{{ url_for('auth.connexion') }}">Connectez-vous</a> pour compléter cette fiche.
+        </p>
+    {% endif %}
+{% endblock %}

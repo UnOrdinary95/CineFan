@@ -40,6 +40,49 @@ header {
   margin-left: 1rem;
 }
 
+.liste-horizontale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 1.5rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.carte img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+.carte a {
+  text-decoration: none;
+}
+
+.carte span {
+  display: block;
+}
+
+.fiche {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.fiche img {
+  width: 240px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
 main {
   flex: 1;
 }
