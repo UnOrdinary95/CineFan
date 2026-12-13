@@ -58,7 +58,7 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
 | Passer `app.py` en blueprints (`auth`, `oeuvres`) et déplacer le SQL dans `queries/` | UnOrdinary | oui | Blueprints `auth`, `main`, `genres` et `oeuvres`. Le panneau de modération viendra avec la section 6. |
-| Adapter au `NamedTupleCursor` et à l'autocommit désactivé | UnOrdinary | en partie | Fait pour l'authentification et les œuvres. Reste les commentaires et la modération. |
+| Adapter au `NamedTupleCursor` et à l'autocommit désactivé | UnOrdinary | en partie | Fait pour l'authentification, les œuvres et la modération. Reste les commentaires. |
 | Corriger `connect()` non défini dans les `except UniqueViolation` | UnOrdinary | oui | Code réécrit : la route n'appelle plus `connect()` directement. |
 | Ajouter `passlib` et `bcrypt` à `requirements.txt`, vérifier leur compatibilité | UnOrdinary | oui | Testé avec passlib 1.9.6 et bcrypt 5.1.0. `python-dotenv` ajouté aussi. |
 | `secret_key` hors du code en clair, retirer `debug=True` | UnOrdinary | oui | `SECRET_KEY` lue dans `.env` (voir `README.md`). Plus de `debug=True`. |
@@ -115,13 +115,13 @@ Cette partie couvre la création et la lecture. La modification et la suppressio
 
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
-| Panneau de modération migré (bannir/débannir) | UnOrdinary | non | |
+| Panneau de modération migré (bannir/débannir) | UnOrdinary | oui | Panneau `/moderation` avec recherche par pseudo. Les modérateurs sont exclus de la liste. Voir `notes/moderation.md`. |
 | Compte super admin : créer et rétrograder des modérateurs | UnOrdinary | oui | Voir `notes/super_admin.md`. Panneau `/admin` avec recherche par pseudo, `before_request` qui enferme le super admin. |
 | Modifier une fiche d'œuvre : titre, date, genres, synopsis, saisons, saga, lien (UPDATE) | UnOrdinary | oui | Réservé aux modérateurs, page `/oeuvres/<id>/modification`. Le type film ou série n'est pas modifiable (le casting, les commentaires et les saisons y sont rattachés). Saisons modifiables et supprimables sur la même page. |
 | Modifier une fiche de personne : nom, prénom, naissance (UPDATE) | UnOrdinary | non | Réservé aux modérateurs. Reporté : à faire avec les fiches personnes d'Olredytaken, pour tester insertion et suppression ensemble. |
 | Supprimer une personne (DELETE) | UnOrdinary | non | Réservé aux modérateurs. En cascade : son casting, ses réalisations et ses photos disparaissent aussi. Reporté, comme la modification d'une personne. |
 | Supprimer une œuvre (DELETE) | UnOrdinary | oui | Réservé aux modérateurs, avec page de confirmation. Les œuvres dérivées sont détachées avant le `DELETE` : voir `notes/suppression_oeuvre.md`. |
-| Vérifier le bannissement à chaque requête, pas seulement à la connexion | UnOrdinary | en partie | Fait par `moderateur_requis` (relit le statut et le rôle dans la base). Reste les routes réservées aux utilisateurs connectés (`connexion_requise`). |
+| Vérifier le bannissement à chaque requête, pas seulement à la connexion | UnOrdinary | oui | `before_request` `verifier_compte` : relit le statut et le rôle dans la base à chaque requête, déconnecte un compte banni, expose `g.est_moderateur`. |
 | Supprimer un commentaire quel que soit son auteur, depuis la fiche de l'œuvre (DELETE) | UnOrdinary | non | Réservé aux modérateurs. Reporté avec les commentaires d'Olredytaken, pour tester insertion et suppression ensemble. L'utilisateur supprime seulement les siens : voir la section 5. |
 
 ### 7. Statistiques
