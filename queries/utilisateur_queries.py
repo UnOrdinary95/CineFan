@@ -22,6 +22,11 @@ class UtilisateurListe(NamedTuple):
     est_banni: bool
 
 
+class Droits(NamedTuple):
+    est_moderateur: bool
+    est_banni: bool
+
+
 def creer(pseudo, email, mdp_hash):
     try:
         with db.connect() as conn, conn.cursor() as cur:
@@ -55,6 +60,19 @@ def definir_moderateur(id_utilisateur, est_moderateur):
             "UPDATE Utilisateur SET est_moderateur = %s WHERE id_utilisateur = %s",
             (est_moderateur, id_utilisateur),
         )
+
+
+def trouver_droits(id_utilisateur) -> Droits | None:
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT est_moderateur, est_banni FROM Utilisateur "
+            "WHERE id_utilisateur = %s",
+            (id_utilisateur,),
+        )
+        ligne = cur.fetchone()
+    if ligne is None:
+        return None
+    return Droits(*ligne)
 
 
 def trouver_par_pseudo(pseudo) -> Utilisateur | None:
