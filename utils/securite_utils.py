@@ -14,7 +14,10 @@ def hacher(mot_de_passe):
 def verifier(mot_de_passe, hash_stocke):
     if len(mot_de_passe.encode()) > MOT_DE_PASSE_MAX_OCTETS:
         return False
-    return contexte.verify(mot_de_passe, hash_stocke)
+    try:
+        return contexte.verify(mot_de_passe, hash_stocke)
+    except ValueError:
+        return False
 
 
 def pseudo_super_admin():

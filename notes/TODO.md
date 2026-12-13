@@ -63,7 +63,7 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 | Ajouter `passlib` et `bcrypt` à `requirements.txt`, vérifier leur compatibilité | UnOrdinary | oui | Testé avec passlib 1.9.6 et bcrypt 5.1.0. `python-dotenv` ajouté aussi. |
 | `secret_key` hors du code en clair, retirer `debug=True` | UnOrdinary | oui | `SECRET_KEY` lue dans `.env` (voir `README.md`). Plus de `debug=True`. |
 | Intégrer les données MCU dans `dump.sql` (sans le `TRUNCATE`) et corriger les chemins des affiches | UnOrdinary | oui | 21 films du binôme, avec affiches recadrées en 400x600, réalisateurs, casting et saga. Insertions réécrites pour le schéma actuel (`id_film`, `id_saison`). |
-| Remplacer les faux mots de passe du dump par de vrais hashs bcrypt | UnOrdinary | non | Reporté jusqu'à ce que tous les types d'utilisateurs existent. Un hash invalide fait aussi planter la connexion (erreur 500) : à traiter dans `verifier`. |
+| Remplacer les faux mots de passe du dump par de vrais hashs bcrypt | UnOrdinary | oui | Hashs bcrypt posés pour alice, john et chloe (mot de passe = pseudo). `verifier` renvoie `False` pour un hash invalide au lieu de planter (erreur 500). |
 | Relire la version migrée de son code | Olredytaken | non | |
 
 ### 2. Templates et ergonomie
