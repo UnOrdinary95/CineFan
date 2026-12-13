@@ -1,13 +1,24 @@
 import os
 import secrets
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import (
+    Flask,
+    flash,
+    g,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from werkzeug.exceptions import NotFound
 
+from queries import utilisateur_queries
 from routes.admin_route import bp as bp_admin
 from routes.auth_route import bp as bp_auth
 from routes.genre_route import bp as bp_genres
 from routes.main_route import bp as bp_main
+from routes.moderation_route import bp as bp_moderation
 from routes.oeuvre_route import bp as bp_oeuvres
 
 try:
@@ -21,6 +32,7 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", secrets.token_hex(32))
 
 app.register_blueprint(bp_admin)
+app.register_blueprint(bp_moderation)
 app.register_blueprint(bp_main)
 app.register_blueprint(bp_auth)
 app.register_blueprint(bp_genres)
@@ -38,6 +50,20 @@ def enfermer_super_admin():
     if request.endpoint in POINTS_ENTREE_SUPER_ADMIN | POINTS_ENTREE_COMMUNS:
         return None
     return redirect(url_for("admin.panneau"))
+
+
+@app.before_request
+def verifier_compte():
+    g.est_moderateur = False
+    if request.endpoint == "static" or "id_utilisateur" not in session:
+        return None
+    droits = utilisateur_queries.trouver_droits(session["id_utilisateur"])
+    if droits is None or droits.est_banni:
+        session.clear()
+        flash("Ce compte est suspendu.", "danger")
+        return redirect(url_for("auth.connexion"))
+    g.est_moderateur = droits.est_moderateur
+    return None
 
 
 @app.errorhandler(404)

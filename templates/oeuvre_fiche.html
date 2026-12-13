@@ -11,7 +11,7 @@
              alt="Affiche de {{ oeuvre.titre }}">
         <div>
             <h1>{{ oeuvre.titre }}</h1>
-            {% if est_moderateur %}
+            {% if g.est_moderateur %}
                 <p>
                     <a href="{{ url_for('oeuvres.modification', id_oeuvre=oeuvre.id_oeuvre) }}">Modifier</a>
                     <a href="{{ url_for('oeuvres.suppression', id_oeuvre=oeuvre.id_oeuvre) }}">Supprimer</a>

@@ -9,7 +9,7 @@ from flask import (
     url_for,
 )
 
-from queries import genre_queries, oeuvre_queries, saga_queries, utilisateur_queries
+from queries import genre_queries, oeuvre_queries, saga_queries
 from utils.decorateurs_utils import connexion_requise, moderateur_requis
 
 bp = Blueprint("oeuvres", __name__)
@@ -33,14 +33,9 @@ def fiche(id_oeuvre):
         sagas = saga_queries.lister()
     if connecte and contenu.oeuvre.id_origine is None:
         oeuvres_pour_lien = oeuvre_queries.lister_pour_lien(id_oeuvre)
-    est_moderateur = False
-    if connecte:
-        droits = utilisateur_queries.trouver_droits(session["id_utilisateur"])
-        est_moderateur = droits is not None and droits.est_moderateur
     return render_template(
         "oeuvre_fiche.html",
         fiche=contenu,
-        est_moderateur=est_moderateur,
         sagas=sagas,
         oeuvres_pour_lien=oeuvres_pour_lien,
         types_lien=TYPES_LIEN,
