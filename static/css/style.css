@@ -31,7 +31,8 @@ header {
   text-decoration: none;
 }
 
-.entete nav a {
+.entete nav a,
+.entete nav span {
   margin-left: 1rem;
 }
 

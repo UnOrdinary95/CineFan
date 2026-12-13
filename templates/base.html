@@ -13,9 +13,12 @@
                 <a class="logo" href="{{ url_for('main.index') }}">CinéFan</a>
                 {% block navigation %}
                     <nav>
+                        {% if not session.get("super_admin") %}
+                            <a href="{{ url_for('stats.statistiques') }}">Statistiques</a>
+                        {% endif %}
                         {% if session.get("pseudo") %}
-                            <span>{{ session['pseudo'] }}</span>
                             {% if g.est_moderateur %}<a href="{{ url_for('moderation.panneau') }}">Modération</a>{% endif %}
+                            <span>{{ session['pseudo'] }}</span>
                             <form class="formulaire-en-ligne"
                                   method="post"
                                   action="{{ url_for('auth.deconnexion') }}">
