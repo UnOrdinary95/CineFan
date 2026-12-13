@@ -30,4 +30,12 @@
         </form>
     {% endif %}
     {% include "_grille_oeuvres.html" %}
+    {% if not recherche %}
+        {% with lignes=films_acteur_genre, voir_tout=true %}
+            {% include "_stat_films_acteur_genre.html" %}
+        {% endwith %}
+        {% with lignes=moyennes_genre, voir_tout=true %}
+            {% include "_stat_moyenne_genre.html" %}
+        {% endwith %}
+    {% endif %}
 {% endblock %}

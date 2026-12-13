@@ -20,6 +20,7 @@ from routes.genre_route import bp as bp_genres
 from routes.main_route import bp as bp_main
 from routes.moderation_route import bp as bp_moderation
 from routes.oeuvre_route import bp as bp_oeuvres
+from routes.stats_route import bp as bp_stats
 
 try:
     from dotenv import load_dotenv
@@ -37,6 +38,7 @@ app.register_blueprint(bp_main)
 app.register_blueprint(bp_auth)
 app.register_blueprint(bp_genres)
 app.register_blueprint(bp_oeuvres)
+app.register_blueprint(bp_stats)
 
 
 POINTS_ENTREE_SUPER_ADMIN = {"admin.panneau", "admin.promouvoir", "admin.retrograder"}

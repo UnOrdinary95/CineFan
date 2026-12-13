@@ -1,0 +1,28 @@
+<h2>Films par acteur et par genre</h2>
+{% if lignes %}
+    <table>
+        <thead>
+            <tr>
+                <th>Acteur</th>
+                <th>Genre</th>
+                <th>Films</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ligne in lignes %}
+                <tr>
+                    <td>{{ ligne.prenom }} {{ ligne.nom }}</td>
+                    <td>{{ ligne.genre }}</td>
+                    <td>{{ ligne.nb_films }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Aucune donnée.</p>
+{% endif %}
+{% if voir_tout %}
+    <p>
+        <a href="{{ url_for('stats.statistiques') }}">Voir tout</a>
+    </p>
+{% endif %}

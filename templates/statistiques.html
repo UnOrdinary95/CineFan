@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titre %}Statistiques - CinéFan{% endblock %}
+{% block contenu %}
+    <p>
+        <a href="{{ url_for('main.index') }}">Retour à l'accueil</a>
+    </p>
+    <h1>Statistiques</h1>
+    {% with lignes=films_acteur_genre, voir_tout=false %}
+        {% include "_stat_films_acteur_genre.html" %}
+    {% endwith %}
+    {% with lignes=moyennes_genre, voir_tout=false %}
+        {% include "_stat_moyenne_genre.html" %}
+    {% endwith %}
+{% endblock %}

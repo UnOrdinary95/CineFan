@@ -1,0 +1,26 @@
+<h2>Moyenne de commentaires par utilisateur et par genre</h2>
+{% if lignes %}
+    <table>
+        <thead>
+            <tr>
+                <th>Genre</th>
+                <th>Moyenne</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ligne in lignes %}
+                <tr>
+                    <td>{{ ligne.genre }}</td>
+                    <td>{{ ligne.moyenne }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Aucune donnée.</p>
+{% endif %}
+{% if voir_tout %}
+    <p>
+        <a href="{{ url_for('stats.statistiques') }}">Voir tout</a>
+    </p>
+{% endif %}
