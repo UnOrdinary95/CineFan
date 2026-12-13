@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block titre %}Modération - CinéFan{% endblock %}
+{% block contenu %}
+    <p>
+        <a href="{{ url_for('main.index') }}">Retour à l'accueil</a>
+    </p>
+    <h1>Modération</h1>
+    <form method="get" action="{{ url_for('moderation.panneau') }}">
+        <p>
+            <label for="q">Rechercher un pseudo</label>
+            <br>
+            <input type="search" id="q" name="q" value="{{ recherche }}">
+            <button type="submit">Rechercher</button>
+        </p>
+    </form>
+    {% if utilisateurs %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Pseudo</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for utilisateur in utilisateurs %}
+                    <tr>
+                        <td>{{ utilisateur.pseudo }}</td>
+                        <td>
+                            {% if utilisateur.est_banni %}
+                                Banni
+                            {% else %}
+                                Actif
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if utilisateur.est_banni %}
+                                <form class="formulaire-en-ligne"
+                                      method="post"
+                                      action="{{ url_for('moderation.debannir', id_utilisateur=utilisateur.id_utilisateur) }}">
+                                    <input type="hidden" name="q" value="{{ recherche }}">
+                                    <button type="submit">Débannir</button>
+                                </form>
+                            {% else %}
+                                <form class="formulaire-en-ligne"
+                                      method="post"
+                                      action="{{ url_for('moderation.bannir', id_utilisateur=utilisateur.id_utilisateur) }}">
+                                    <input type="hidden" name="q" value="{{ recherche }}">
+                                    <button type="submit">Bannir</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Aucun utilisateur trouvé.</p>
+    {% endif %}
+{% endblock %}

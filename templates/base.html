@@ -15,6 +15,7 @@
                     <nav>
                         {% if session.get("pseudo") %}
                             <span>{{ session['pseudo'] }}</span>
+                            {% if g.est_moderateur %}<a href="{{ url_for('moderation.panneau') }}">Modération</a>{% endif %}
                             <form class="formulaire-en-ligne"
                                   method="post"
                                   action="{{ url_for('auth.deconnexion') }}">

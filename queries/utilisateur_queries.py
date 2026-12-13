@@ -40,14 +40,19 @@ def creer(pseudo, email, mdp_hash):
     return True
 
 
-def lister(recherche=None) -> list[UtilisateurListe]:
+def lister(recherche=None, sans_moderateurs=False) -> list[UtilisateurListe]:
+    conditions = []
+    parametres = []
+    if recherche:
+        conditions.append("pseudo ILIKE %s")
+        parametres.append(motif_recherche(recherche))
+    if sans_moderateurs:
+        conditions.append("NOT est_moderateur")
     requete = (
         "SELECT id_utilisateur, pseudo, est_moderateur, est_banni FROM Utilisateur"
     )
-    parametres = []
-    if recherche:
-        requete += " WHERE pseudo ILIKE %s"
-        parametres.append(motif_recherche(recherche))
+    if conditions:
+        requete += " WHERE " + " AND ".join(conditions)
     requete += " ORDER BY pseudo"
     with db.connect() as conn, conn.cursor() as cur:
         cur.execute(requete, parametres)
@@ -59,6 +64,15 @@ def definir_moderateur(id_utilisateur, est_moderateur):
         cur.execute(
             "UPDATE Utilisateur SET est_moderateur = %s WHERE id_utilisateur = %s",
             (est_moderateur, id_utilisateur),
+        )
+
+
+def definir_banni(id_utilisateur, est_banni):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "UPDATE Utilisateur SET est_banni = %s "
+            "WHERE id_utilisateur = %s AND NOT est_moderateur",
+            (est_banni, id_utilisateur),
         )
 
 
