@@ -21,6 +21,16 @@ make run                    # lance le serveur Flask (ou make watch, avec rechar
 
 La base écoute sur `127.0.0.1:5433` (utilisateur, mot de passe et base : `cinefan`).
 
+## Comptes de test
+
+Le `dump.sql` crée trois comptes dont le mot de passe est le pseudo :
+
+| Pseudo  | Mot de passe | Rôle                    |
+| ------- | ------------ | ----------------------- |
+| `alice` | `alice`      | modératrice             |
+| `john`  | `john`       | utilisateur banni       |
+| `chloe` | `chloe`      | utilisateur ordinaire   |
+
 ## Configuration (.env)
 
 Le fichier `.env` n'est pas versionné : chaque développeur crée le sien à la racine du projet, à partir de `.env.example`.

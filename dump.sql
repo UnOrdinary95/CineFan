@@ -175,9 +175,9 @@ CREATE VIEW moy_commentaires_par_utilisateur_genre AS (
 
 -----
 INSERT INTO Utilisateur (pseudo, email, mot_de_passe, est_moderateur, est_banni) VALUES
-('alice', 'alice@cinefan.fr', 'hash_motdepasse1', TRUE, FALSE),
-('john', 'john@cinefan.fr', 'hash_motdepasse2', FALSE, TRUE),
-('chloe', 'chloe@cinefan.fr', 'hash_motdepasse3', FALSE, FALSE);
+('alice', 'alice@cinefan.fr', '$2b$12$6EM9xEjoY4k77ucLz9SfXu1CB2l5At63TkkfxVibhM3VMBtbXyI46', TRUE, FALSE),
+('john', 'john@cinefan.fr', '$2b$12$I5J7wAYO71XaNCULqI9BY.nSPjSIl/HfybDYcQ8uNjnUfFssRSLrS', FALSE, TRUE),
+('chloe', 'chloe@cinefan.fr', '$2b$12$AT96bBFnbY33SZdV94gaJOIYxdrMKPMCjjBrEACBC12IwRUt5ttPy', FALSE, FALSE);
 
 INSERT INTO Genre (id_genre, libelle) VALUES
 (1, 'Action'),
