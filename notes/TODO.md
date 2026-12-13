@@ -115,14 +115,14 @@ Cette partie couvre la création et la lecture. La modification et la suppressio
 
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
-| Panneau de modération migré (bannir/débannir, supprimer un commentaire) | UnOrdinary | non | |
+| Panneau de modération migré (bannir/débannir) | UnOrdinary | non | |
 | Compte super admin : créer et rétrograder des modérateurs | UnOrdinary | oui | Voir `notes/super_admin.md`. Panneau `/admin` avec recherche par pseudo, `before_request` qui enferme le super admin. |
-| Modifier une fiche d'œuvre : titre, date, genres, synopsis, saisons, saga, lien (UPDATE) | UnOrdinary | non | Réservé aux modérateurs, comme la modification de la description demandée par le sujet. |
-| Modifier une fiche de personne : nom, prénom, naissance (UPDATE) | UnOrdinary | non | Réservé aux modérateurs. |
-| Supprimer une personne (DELETE) | UnOrdinary | non | Réservé aux modérateurs. En cascade : son casting, ses réalisations et ses photos disparaissent aussi. |
-| Supprimer une œuvre (DELETE) | UnOrdinary | non | Réservé aux modérateurs. La suppression est en cascade : commentaires, favoris, casting, saisons et photos de l'œuvre disparaissent aussi. |
-| Vérifier le bannissement à chaque requête, pas seulement à la connexion | UnOrdinary | non | À faire avec le décorateur de modération : relire le statut et le rôle dans la base (voir `notes/decorateurs.md`). |
-| Supprimer un commentaire quel que soit son auteur, depuis la fiche de l'œuvre (DELETE) | UnOrdinary | non | Réservé aux modérateurs. L'utilisateur supprime seulement les siens : voir la section 5. |
+| Modifier une fiche d'œuvre : titre, date, genres, synopsis, saisons, saga, lien (UPDATE) | UnOrdinary | oui | Réservé aux modérateurs, page `/oeuvres/<id>/modification`. Le type film ou série n'est pas modifiable (le casting, les commentaires et les saisons y sont rattachés). Saisons modifiables et supprimables sur la même page. |
+| Modifier une fiche de personne : nom, prénom, naissance (UPDATE) | UnOrdinary | non | Réservé aux modérateurs. Reporté : à faire avec les fiches personnes d'Olredytaken, pour tester insertion et suppression ensemble. |
+| Supprimer une personne (DELETE) | UnOrdinary | non | Réservé aux modérateurs. En cascade : son casting, ses réalisations et ses photos disparaissent aussi. Reporté, comme la modification d'une personne. |
+| Supprimer une œuvre (DELETE) | UnOrdinary | oui | Réservé aux modérateurs, avec page de confirmation. Les œuvres dérivées sont détachées avant le `DELETE` : voir `notes/suppression_oeuvre.md`. |
+| Vérifier le bannissement à chaque requête, pas seulement à la connexion | UnOrdinary | en partie | Fait par `moderateur_requis` (relit le statut et le rôle dans la base). Reste les routes réservées aux utilisateurs connectés (`connexion_requise`). |
+| Supprimer un commentaire quel que soit son auteur, depuis la fiche de l'œuvre (DELETE) | UnOrdinary | non | Réservé aux modérateurs. Reporté avec les commentaires d'Olredytaken, pour tester insertion et suppression ensemble. L'utilisateur supprime seulement les siens : voir la section 5. |
 
 ### 7. Statistiques
 
