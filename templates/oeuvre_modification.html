@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% set oeuvre = fiche.oeuvre %}
+{% block titre %}Modifier {{ oeuvre.titre }} - CinéFan{% endblock %}
+{% block contenu %}
+    <p>
+        <a href="{{ url_for('oeuvres.fiche', id_oeuvre=oeuvre.id_oeuvre) }}">Retour à la fiche</a>
+    </p>
+    <h1>Modifier l'œuvre</h1>
+    <form method="post"
+          action="{{ url_for('oeuvres.modification', id_oeuvre=oeuvre.id_oeuvre) }}">
+        {% with modification=true %}
+            {% include "_champs_oeuvre.html" %}
+        {% endwith %}
+        {% if oeuvre.type_oeuvre == "film" %}
+            <p>
+                <label for="id_saga">Saga</label>
+                <br>
+                <select id="id_saga" name="id_saga">
+                    <option value="">Aucune</option>
+                    {% for saga in sagas %}
+                        <option value="{{ saga.id_saga }}"
+                                {% if saga.id_saga|string == valeurs.get('id_saga', '') %}selected{% endif %}>
+                            {{ saga.titre }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </p>
+        {% endif %}
+        <p>
+            <label for="id_origine">Œuvre dont celle-ci est issue</label>
+            <br>
+            <select id="id_origine" name="id_origine">
+                <option value="">Aucune</option>
+                {% for autre in oeuvres_pour_lien %}
+                    <option value="{{ autre.id_oeuvre }}"
+                            {% if autre.id_oeuvre|string == valeurs.get('id_origine', '') %}selected{% endif %}>
+                        {{ autre.titre }}
+                        {% if autre.date_parution %}({{ autre.date_parution.year }}){% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+            <label for="type_lien">Lien</label>
+            <select id="type_lien" name="type_lien">
+                {% for type_lien in types_lien %}
+                    <option value="{{ type_lien }}"
+                            {% if type_lien == valeurs.get('type_lien', '') %}selected{% endif %}>
+                        {{ type_lien }}
+                    </option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+            <button type="submit">Enregistrer les modifications</button>
+        </p>
+    </form>
+    {% if oeuvre.type_oeuvre == "serie" %}
+        <h2>Saisons</h2>
+        {% for saison in fiche.saisons %}
+            <form class="formulaire-en-ligne"
+                  method="post"
+                  action="{{ url_for('oeuvres.modifier_saison', id_oeuvre=oeuvre.id_oeuvre, id_saison=saison.id_saison) }}">
+                <label for="numero-{{ saison.id_saison }}">Saison</label>
+                <input type="number"
+                       id="numero-{{ saison.id_saison }}"
+                       name="numero"
+                       min="1"
+                       max="99"
+                       value="{{ saison.numero }}"
+                       required>
+                <label for="date-{{ saison.id_saison }}">Premier épisode</label>
+                <input type="date"
+                       id="date-{{ saison.id_saison }}"
+                       name="date_premiere_episode"
+                       value="{{ saison.date_premiere_episode.isoformat() if saison.date_premiere_episode else '' }}">
+                <button type="submit">Enregistrer</button>
+            </form>
+            <form class="formulaire-en-ligne"
+                  method="post"
+                  action="{{ url_for('oeuvres.supprimer_saison', id_oeuvre=oeuvre.id_oeuvre, id_saison=saison.id_saison) }}">
+                <button type="submit">Supprimer</button>
+            </form>
+            <br>
+        {% else %}
+            <p>Aucune saison renseignée.</p>
+        {% endfor %}
+    {% endif %}
+{% endblock %}

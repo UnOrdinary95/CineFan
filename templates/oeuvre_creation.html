@@ -6,60 +6,9 @@
     </p>
     <h1>Ajouter une œuvre</h1>
     <form method="post" action="{{ url_for('oeuvres.creation') }}">
-        <p>
-            <label for="titre">Titre</label>
-            <br>
-            <input type="text"
-                   id="titre"
-                   name="titre"
-                   maxlength="255"
-                   value="{{ valeurs.get('titre', '') }}"
-                   required>
-        </p>
-        <p>
-            <label for="date_parution">Date de parution</label>
-            <br>
-            <input type="date"
-                   id="date_parution"
-                   name="date_parution"
-                   value="{{ valeurs.get('date_parution', '') }}"
-                   required>
-        </p>
-        <p>
-            Type
-            <br>
-            <label>
-                <input type="radio"
-                       name="type_oeuvre"
-                       value="film"
-                       {% if valeurs.get('type_oeuvre', 'film') == 'film' %}checked{% endif %}>
-                Film
-            </label>
-            <label>
-                <input type="radio"
-                       name="type_oeuvre"
-                       value="serie"
-                       {% if valeurs.get('type_oeuvre') == 'serie' %}checked{% endif %}>
-                Série
-            </label>
-        </p>
-        <p>
-            <label for="synopsis">Synopsis</label>
-            <br>
-            <textarea id="synopsis" name="synopsis" rows="5" cols="60">{{ valeurs.get('synopsis', '') }}</textarea>
-        </p>
-        <fieldset>
-            <legend>Genres</legend>
-            {% for genre in genres %}
-                <label>
-                    <input type="checkbox"
-                           name="genres"
-                           value="{{ genre.id_genre }}"
-                           {% if genre.id_genre|string in valeurs.get('genres', []) %}checked{% endif %}>
-                    {{ genre.libelle }}
-                </label>
-            {% endfor %}
-        </fieldset>
+        {% with modification=false %}
+            {% include "_champs_oeuvre.html" %}
+        {% endwith %}
         <p>
             <button type="submit">Ajouter l'œuvre</button>
         </p>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% set oeuvre = fiche.oeuvre %}
+{% block titre %}Supprimer {{ oeuvre.titre }} - CinéFan{% endblock %}
+{% block contenu %}
+    <h1>Supprimer « {{ oeuvre.titre }} » ?</h1>
+    <p>Cette action est définitive. Seront supprimés avec l'œuvre :</p>
+    <ul>
+        <li>son casting, ses réalisations, ses photos et ses genres ;</li>
+        <li>ses mentions « j'aime » dans les favoris ;</li>
+        {% if oeuvre.type_oeuvre == "serie" %}
+            <li>ses {{ fiche.saisons|length }} saison{{ "s" if fiche.saisons|length > 1 }} ;</li>
+        {% endif %}
+        <li>{{ nb_commentaires }} commentaire{{ "s" if nb_commentaires > 1 }}.</li>
+    </ul>
+    {% if fiche.derivees %}
+        <p>Ces œuvres sont issues de celle-ci et perdront leur lien :</p>
+        <ul>
+            {% for derivee in fiche.derivees %}
+                <li>{{ derivee.titre }} ({{ derivee.type_lien }})</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    <form method="post"
+          action="{{ url_for('oeuvres.suppression', id_oeuvre=oeuvre.id_oeuvre) }}">
+        <button type="submit">Confirmer la suppression</button>
+        <a href="{{ url_for('oeuvres.fiche', id_oeuvre=oeuvre.id_oeuvre) }}">Annuler</a>
+    </form>
+{% endblock %}

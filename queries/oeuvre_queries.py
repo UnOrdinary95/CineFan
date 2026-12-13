@@ -238,3 +238,89 @@ def ajouter_lien(id_oeuvre, id_origine, type_lien) -> bool:
             (id_origine, type_lien, id_oeuvre, id_origine, id_oeuvre),
         )
         return cur.rowcount == 1
+
+
+def lien_circulaire(id_oeuvre, id_origine) -> bool:
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT 1 FROM Oeuvre WHERE id_oeuvre = %s AND id_oeuvre_origine = %s",
+            (id_origine, id_oeuvre),
+        )
+        return cur.fetchone() is not None
+
+
+def modifier(
+    id_oeuvre,
+    titre,
+    date_parution,
+    synopsis,
+    ids_genres,
+    id_saga,
+    id_origine,
+    type_lien,
+    est_film,
+) -> bool:
+    try:
+        with db.connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                "UPDATE Oeuvre SET titre = %s, date_parution = %s, synopsis = %s, "
+                "id_oeuvre_origine = %s, type_lien = %s WHERE id_oeuvre = %s",
+                (titre, date_parution, synopsis, id_origine, type_lien, id_oeuvre),
+            )
+            cur.execute("DELETE FROM Classer WHERE id_oeuvre = %s", (id_oeuvre,))
+            for id_genre in ids_genres:
+                cur.execute(
+                    "INSERT INTO Classer (id_oeuvre, id_genre) VALUES (%s, %s)",
+                    (id_oeuvre, id_genre),
+                )
+            if est_film:
+                cur.execute(
+                    "UPDATE Film SET id_saga = %s WHERE id_film = %s",
+                    (id_saga, id_oeuvre),
+                )
+    except psycopg2.errors.UniqueViolation:
+        return False
+    return True
+
+
+def modifier_saison(id_serie, id_saison, numero, date_premiere_episode) -> bool:
+    try:
+        with db.connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                "UPDATE Saison SET numero = %s, date_premiere_episode = %s "
+                "WHERE id_saison = %s AND id_serie = %s",
+                (numero, date_premiere_episode, id_saison, id_serie),
+            )
+    except psycopg2.errors.UniqueViolation:
+        return False
+    return True
+
+
+def supprimer_saison(id_serie, id_saison):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "DELETE FROM Saison WHERE id_saison = %s AND id_serie = %s",
+            (id_saison, id_serie),
+        )
+
+
+def compter_commentaires(id_oeuvre) -> int:
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT COUNT(*) AS nb_commentaires FROM Commentaire c "
+            "LEFT JOIN Saison s ON s.id_saison = c.id_saison "
+            "WHERE c.id_film = %s OR s.id_serie = %s",
+            (id_oeuvre, id_oeuvre),
+        )
+        ligne = cur.fetchone()
+    return ligne[0] if ligne else 0
+
+
+def supprimer(id_oeuvre):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "UPDATE Oeuvre SET id_oeuvre_origine = NULL, type_lien = NULL "
+            "WHERE id_oeuvre_origine = %s",
+            (id_oeuvre,),
+        )
+        cur.execute("DELETE FROM Oeuvre WHERE id_oeuvre = %s", (id_oeuvre,))

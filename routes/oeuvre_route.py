@@ -9,8 +9,8 @@ from flask import (
     url_for,
 )
 
-from queries import genre_queries, oeuvre_queries, saga_queries
-from utils.decorateurs_utils import connexion_requise
+from queries import genre_queries, oeuvre_queries, saga_queries, utilisateur_queries
+from utils.decorateurs_utils import connexion_requise, moderateur_requis
 
 bp = Blueprint("oeuvres", __name__)
 
@@ -33,9 +33,14 @@ def fiche(id_oeuvre):
         sagas = saga_queries.lister()
     if connecte and contenu.oeuvre.id_origine is None:
         oeuvres_pour_lien = oeuvre_queries.lister_pour_lien(id_oeuvre)
+    est_moderateur = False
+    if connecte:
+        droits = utilisateur_queries.trouver_droits(session["id_utilisateur"])
+        est_moderateur = droits is not None and droits.est_moderateur
     return render_template(
         "oeuvre_fiche.html",
         fiche=contenu,
+        est_moderateur=est_moderateur,
         sagas=sagas,
         oeuvres_pour_lien=oeuvres_pour_lien,
         types_lien=TYPES_LIEN,
@@ -134,3 +139,120 @@ def ajouter_lien(id_oeuvre):
             "danger",
         )
     return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
+
+
+@bp.route("/oeuvres/<int:id_oeuvre>/modification", methods=["GET", "POST"])
+@moderateur_requis
+def modification(id_oeuvre):
+    fiche = oeuvre_queries.trouver_fiche(id_oeuvre)
+    if fiche is None:
+        abort(404, description="Œuvre introuvable.")
+    oeuvre = fiche.oeuvre
+
+    if request.method == "GET":
+        valeurs = {
+            "titre": oeuvre.titre,
+            "date_parution": oeuvre.date_parution.isoformat()
+            if oeuvre.date_parution
+            else "",
+            "synopsis": oeuvre.synopsis or "",
+            "genres": [str(genre.id_genre) for genre in fiche.genres],
+            "id_saga": str(oeuvre.id_saga or ""),
+            "id_origine": str(oeuvre.id_origine or ""),
+            "type_lien": oeuvre.type_lien or "",
+        }
+    else:
+        valeurs = {
+            "titre": request.form.get("titre", "").strip(),
+            "date_parution": request.form.get("date_parution", ""),
+            "synopsis": request.form.get("synopsis", "").strip(),
+            "genres": request.form.getlist("genres"),
+            "id_saga": request.form.get("id_saga", ""),
+            "id_origine": request.form.get("id_origine", ""),
+            "type_lien": request.form.get("type_lien", ""),
+        }
+
+        if not valeurs["titre"]:
+            flash("Le titre est obligatoire.", "danger")
+        elif not valeurs["genres"]:
+            flash("Choisissez au moins un genre.", "danger")
+        elif valeurs["id_origine"] and oeuvre_queries.lien_circulaire(
+            id_oeuvre, valeurs["id_origine"]
+        ):
+            flash(
+                "Lien impossible : l'œuvre choisie est déjà issue de celle-ci.",
+                "danger",
+            )
+        elif oeuvre_queries.modifier(
+            id_oeuvre,
+            valeurs["titre"],
+            valeurs["date_parution"],
+            valeurs["synopsis"] or None,
+            valeurs["genres"],
+            valeurs["id_saga"] or None,
+            valeurs["id_origine"] or None,
+            valeurs["type_lien"] if valeurs["id_origine"] else None,
+            oeuvre.type_oeuvre == "film",
+        ):
+            flash("Œuvre modifiée.", "success")
+            return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
+        else:
+            flash(
+                "Une œuvre avec ce titre et cette date de parution existe déjà.",
+                "danger",
+            )
+
+    return render_template(
+        "oeuvre_modification.html",
+        fiche=fiche,
+        valeurs=valeurs,
+        genres=genre_queries.lister(),
+        sagas=saga_queries.lister(),
+        oeuvres_pour_lien=oeuvre_queries.lister_pour_lien(id_oeuvre),
+        types_lien=TYPES_LIEN,
+    )
+
+
+@bp.route(
+    "/oeuvres/<int:id_oeuvre>/saisons/<int:id_saison>/modification", methods=["POST"]
+)
+@moderateur_requis
+def modifier_saison(id_oeuvre, id_saison):
+    numero = request.form.get("numero", "")
+    date_premiere_episode = request.form.get("date_premiere_episode", "") or None
+    if oeuvre_queries.modifier_saison(
+        id_oeuvre, id_saison, numero, date_premiere_episode
+    ):
+        flash("Saison modifiée.", "success")
+    else:
+        flash("Ce numéro de saison existe déjà pour cette série.", "danger")
+    return redirect(url_for("oeuvres.modification", id_oeuvre=id_oeuvre))
+
+
+@bp.route(
+    "/oeuvres/<int:id_oeuvre>/saisons/<int:id_saison>/suppression", methods=["POST"]
+)
+@moderateur_requis
+def supprimer_saison(id_oeuvre, id_saison):
+    oeuvre_queries.supprimer_saison(id_oeuvre, id_saison)
+    flash("Saison supprimée.", "success")
+    return redirect(url_for("oeuvres.modification", id_oeuvre=id_oeuvre))
+
+
+@bp.route("/oeuvres/<int:id_oeuvre>/suppression", methods=["GET", "POST"])
+@moderateur_requis
+def suppression(id_oeuvre):
+    fiche = oeuvre_queries.trouver_fiche(id_oeuvre)
+    if fiche is None:
+        abort(404, description="Œuvre introuvable.")
+
+    if request.method == "POST":
+        oeuvre_queries.supprimer(id_oeuvre)
+        flash("Œuvre supprimée.", "success")
+        return redirect(url_for("main.index"))
+
+    return render_template(
+        "oeuvre_suppression.html",
+        fiche=fiche,
+        nb_commentaires=oeuvre_queries.compter_commentaires(id_oeuvre),
+    )
