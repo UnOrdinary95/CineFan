@@ -32,6 +32,8 @@ def inscription():
         flash("Pseudo ou email trop long.", "danger")
     elif len(mot_de_passe.encode()) > securite_utils.MOT_DE_PASSE_MAX_OCTETS:
         flash("Mot de passe trop long.", "danger")
+    elif pseudo == securite_utils.pseudo_super_admin():
+        flash("Ce pseudo est réservé.", "danger")
     elif utilisateur_queries.creer(pseudo, email, securite_utils.hacher(mot_de_passe)):
         flash("Inscription réussie, vous pouvez vous connecter.", "success")
         return redirect(url_for("auth.connexion"))
@@ -48,6 +50,12 @@ def connexion():
 
     pseudo = request.form.get("pseudo", "").strip()
     mot_de_passe = request.form.get("mot_de_passe", "")
+
+    if securite_utils.est_super_admin(pseudo, mot_de_passe):
+        session.clear()
+        session["super_admin"] = True
+        session["pseudo"] = pseudo
+        return redirect(url_for("admin.panneau"))
 
     utilisateur = utilisateur_queries.trouver_par_pseudo(pseudo)
 

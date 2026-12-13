@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block titre %}Panneau super admin - CinéFan{% endblock %}
+{% block contenu %}
+    <h1>Panneau super admin</h1>
+    <form method="get" action="{{ url_for('admin.panneau') }}">
+        <p>
+            <label for="q">Rechercher un pseudo</label>
+            <br>
+            <input type="search" id="q" name="q" value="{{ recherche }}">
+            <button type="submit">Rechercher</button>
+        </p>
+    </form>
+    {% if utilisateurs %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Pseudo</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for utilisateur in utilisateurs %}
+                    <tr>
+                        <td>{{ utilisateur.pseudo }}</td>
+                        <td>
+                            {% if utilisateur.est_moderateur %}
+                                Modérateur
+                            {% elif utilisateur.est_banni %}
+                                Banni
+                            {% else %}
+                                Utilisateur
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if utilisateur.est_moderateur %}
+                                <form class="formulaire-en-ligne"
+                                      method="post"
+                                      action="{{ url_for('admin.retrograder', id_utilisateur=utilisateur.id_utilisateur) }}">
+                                    <input type="hidden" name="q" value="{{ recherche }}">
+                                    <button type="submit">Rétrograder</button>
+                                </form>
+                            {% elif not utilisateur.est_banni %}
+                                <form class="formulaire-en-ligne"
+                                      method="post"
+                                      action="{{ url_for('admin.promouvoir', id_utilisateur=utilisateur.id_utilisateur) }}">
+                                    <input type="hidden" name="q" value="{{ recherche }}">
+                                    <button type="submit">Promouvoir</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Aucun utilisateur trouvé.</p>
+    {% endif %}
+{% endblock %}

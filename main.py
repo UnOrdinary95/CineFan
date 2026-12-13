@@ -1,9 +1,10 @@
 import os
 import secrets
 
-from flask import Flask, render_template
+from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.exceptions import NotFound
 
+from routes.admin_route import bp as bp_admin
 from routes.auth_route import bp as bp_auth
 from routes.genre_route import bp as bp_genres
 from routes.main_route import bp as bp_main
@@ -19,10 +20,24 @@ else:
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", secrets.token_hex(32))
 
+app.register_blueprint(bp_admin)
 app.register_blueprint(bp_main)
 app.register_blueprint(bp_auth)
 app.register_blueprint(bp_genres)
 app.register_blueprint(bp_oeuvres)
+
+
+POINTS_ENTREE_SUPER_ADMIN = {"admin.panneau", "admin.promouvoir", "admin.retrograder"}
+POINTS_ENTREE_COMMUNS = {"auth.deconnexion", "static"}
+
+
+@app.before_request
+def enfermer_super_admin():
+    if not session.get("super_admin"):
+        return None
+    if request.endpoint in POINTS_ENTREE_SUPER_ADMIN | POINTS_ENTREE_COMMUNS:
+        return None
+    return redirect(url_for("admin.panneau"))
 
 
 @app.errorhandler(404)

@@ -3,6 +3,7 @@ from typing import NamedTuple
 import psycopg2.errors
 
 import db
+from utils.recherche_utils import motif_recherche
 
 
 class Utilisateur(NamedTuple):
@@ -10,6 +11,13 @@ class Utilisateur(NamedTuple):
     pseudo: str
     email: str
     mot_de_passe: str
+    est_moderateur: bool
+    est_banni: bool
+
+
+class UtilisateurListe(NamedTuple):
+    id_utilisateur: int
+    pseudo: str
     est_moderateur: bool
     est_banni: bool
 
@@ -25,6 +33,28 @@ def creer(pseudo, email, mdp_hash):
     except psycopg2.errors.UniqueViolation:
         return False
     return True
+
+
+def lister(recherche=None) -> list[UtilisateurListe]:
+    requete = (
+        "SELECT id_utilisateur, pseudo, est_moderateur, est_banni FROM Utilisateur"
+    )
+    parametres = []
+    if recherche:
+        requete += " WHERE pseudo ILIKE %s"
+        parametres.append(motif_recherche(recherche))
+    requete += " ORDER BY pseudo"
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(requete, parametres)
+        return [UtilisateurListe(*ligne) for ligne in cur.fetchall()]
+
+
+def definir_moderateur(id_utilisateur, est_moderateur):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "UPDATE Utilisateur SET est_moderateur = %s WHERE id_utilisateur = %s",
+            (est_moderateur, id_utilisateur),
+        )
 
 
 def trouver_par_pseudo(pseudo) -> Utilisateur | None:

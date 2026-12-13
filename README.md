@@ -28,6 +28,8 @@ Le fichier `.env` n'est pas versionné : chaque développeur crée le sien à la
 | Variable     | Rôle                                                                                         |
 | ------------ | -------------------------------------------------------------------------------------------- |
 | `SECRET_KEY` | Clé qui signe les cookies de session (connexion, messages `flash`). Valeur longue et aléatoire. |
+| `SUPER_ADMIN_PSEUDO` | Pseudo du compte super admin (hors base). Valeur absente : compte désactivé. |
+| `SUPER_ADMIN_MOT_DE_PASSE` | Mot de passe du super admin, en clair. Valeur absente : compte désactivé. |
 
 Sans `SECRET_KEY`, le site fonctionne mais génère une clé aléatoire à chaque démarrage : toutes les sessions sont perdues à chaque redémarrage du serveur, et avec `make watch` à chaque sauvegarde d'un fichier. Une clé fixe dans le `.env` rend la session persistante.
 

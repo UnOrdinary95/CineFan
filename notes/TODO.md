@@ -116,7 +116,7 @@ Cette partie couvre la création et la lecture. La modification et la suppressio
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
 | Panneau de modération migré (bannir/débannir, supprimer un commentaire) | UnOrdinary | non | |
-| Compte super admin : créer et rétrograder des modérateurs | UnOrdinary | non | Idée décrite dans `notes/super_admin.md`. Pas de modérateur créable depuis le site pour l'instant. |
+| Compte super admin : créer et rétrograder des modérateurs | UnOrdinary | oui | Voir `notes/super_admin.md`. Panneau `/admin` avec recherche par pseudo, `before_request` qui enferme le super admin. |
 | Modifier une fiche d'œuvre : titre, date, genres, synopsis, saisons, saga, lien (UPDATE) | UnOrdinary | non | Réservé aux modérateurs, comme la modification de la description demandée par le sujet. |
 | Modifier une fiche de personne : nom, prénom, naissance (UPDATE) | UnOrdinary | non | Réservé aux modérateurs. |
 | Supprimer une personne (DELETE) | UnOrdinary | non | Réservé aux modérateurs. En cascade : son casting, ses réalisations et ses photos disparaissent aussi. |

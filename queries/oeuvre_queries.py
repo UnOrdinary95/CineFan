@@ -5,6 +5,7 @@ import psycopg2.errors
 
 import db
 from queries.genre_queries import Genre
+from utils.recherche_utils import motif_recherche
 
 COUVERTURES = (
     "WITH couvertures AS ("
@@ -70,11 +71,6 @@ class FicheOeuvre(NamedTuple):
     saisons: list[Saison]
     films_saga: list[OeuvreCarte]
     derivees: list[OeuvreDerivee]
-
-
-def motif_recherche(texte) -> str:
-    echappe = texte.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-    return f"%{echappe}%"
 
 
 def lister(recherche=None, id_genre=None) -> list[OeuvreCarte]:

@@ -1,3 +1,5 @@
+import os
+
 from passlib.context import CryptContext
 
 MOT_DE_PASSE_MAX_OCTETS = 72
@@ -13,3 +15,15 @@ def verifier(mot_de_passe, hash_stocke):
     if len(mot_de_passe.encode()) > MOT_DE_PASSE_MAX_OCTETS:
         return False
     return contexte.verify(mot_de_passe, hash_stocke)
+
+
+def pseudo_super_admin():
+    return os.environ.get("SUPER_ADMIN_PSEUDO")
+
+
+def est_super_admin(pseudo, mot_de_passe):
+    pseudo_attendu = pseudo_super_admin()
+    mot_de_passe_attendu = os.environ.get("SUPER_ADMIN_MOT_DE_PASSE")
+    if not pseudo_attendu or not mot_de_passe_attendu:
+        return False
+    return pseudo == pseudo_attendu and mot_de_passe == mot_de_passe_attendu
