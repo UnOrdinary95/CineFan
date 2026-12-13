@@ -130,10 +130,10 @@ Cette partie couvre la création et la lecture. La modification et la suppressio
 | --- | --- | --- | --- |
 | Nombre d'œuvres par réalisateur | Olredytaken | non | |
 | Nombre moyen de messages par jour, global et par utilisateur | Olredytaken | non | |
-| Indicateur 1 : films par acteur et par genre (sortir le `ORDER BY` de la vue) | UnOrdinary | non | |
+| Indicateur 1 : films par acteur et par genre (sortir le `ORDER BY` de la vue) | UnOrdinary | oui | Le tri est fait par la requête qui lit la vue. Voir `notes/statistiques.md`. |
 | Indicateur 2 : commentaires et œuvres distinctes par utilisateur | Olredytaken | non | |
-| Indicateur 3 : moyenne de commentaires par utilisateur et par genre | UnOrdinary | non | |
-| Page statistiques avec noms au lieu des identifiants | UnOrdinary | non | |
+| Indicateur 3 : moyenne de commentaires par utilisateur et par genre | UnOrdinary | oui | |
+| Page statistiques avec noms au lieu des identifiants | UnOrdinary | oui | Page `/statistiques` et top 10 sur l'accueil. Olredytaken ajoute ses statistiques en suivant le modèle (requête, partiel `_stat_*.html`, `include`). |
 
 ### 8. Base de données
 
