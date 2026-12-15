@@ -42,13 +42,15 @@ def ajouter_casting(id_oeuvre):
         id_personne = request.form["id_personne"]
         nom_personnage = request.form["nom_personnage"].strip()
         type_role = request.form["type_role"]
-        if personne_queries.ajouter_casting(
-            id_personne, id_oeuvre, nom_personnage, type_role
-        ):
-            flash("Acteur ajoute au casting !", "success")
+        resultat = personne_queries.ajouter_casting(id_personne, id_oeuvre, nom_personnage, type_role)
+        if resultat is True:
+                flash("Acteur ajoute au casting !", "success")
+        elif resultat == "pas_de_saison":
+                flash("Impossible d'ajouter l'acteur : cette serie n'a aucune saison.","danger")
         else:
-            flash("Cet acteur joue deja ce role dans ce film.", "danger")
+                flash("Cet acteur joue deja ce role dans ce film.", "danger")
         return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
+
 
     personnes = personne_queries.lister()
     personnages = personne_queries.lister_personnages()
@@ -79,3 +81,20 @@ def ajouter_realisateur(id_oeuvre):
     return render_template(
         "ajouter_realisateur.html", oeuvre=fiche.oeuvre, personnes=personnes
     )
+
+@bp.route("/personnes/<int:id_personne>/photo/ajouter", methods=["GET", "POST"])
+@connexion_requise
+def ajouter_photo_personne(id_personne):
+    if request.method == "POST":
+        libelle = request.form.get("libelle", "").strip() or None
+        chemin = request.form.get("chemin", "").strip()
+        est_couverture = request.form.get("est_couverture") == "on"
+        if not chemin:
+            flash("Le chemin de la photo est obligatoire.", "danger")
+        else:
+            personne_queries.ajouter_photo(
+                libelle, chemin, est_couverture, id_personne=id_personne
+            )
+            flash("Photo ajoutee.", "success")
+            return redirect(url_for("personnes.fiche", id_personne=id_personne))
+    return render_template("ajouter_photo.html", cible_type="personne", id_cible=id_personne)

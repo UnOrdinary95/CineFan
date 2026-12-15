@@ -72,6 +72,7 @@ class FicheOeuvre(NamedTuple):
     films_saga: list[OeuvreCarte]
     derivees: list[OeuvreDerivee]
     casting: list[ActeurCasting]
+    photos: list[PhotoOeuvre]
 
 
 class Commentaire(NamedTuple):
@@ -88,6 +89,12 @@ class ActeurCasting(NamedTuple):
     nom: str
     nom_personnage: str
     type_role: str
+
+class PhotoOeuvre(NamedTuple):
+    id_photo: int
+    libelle: str | None
+    chemin: str
+    est_couverture: bool
 
 
 def lister(recherche=None, id_genre=None) -> list[OeuvreCarte]:
@@ -124,6 +131,17 @@ def lister_pour_lien(id_oeuvre) -> list[OeuvreChoix]:
             (id_oeuvre,),
         )
         return [OeuvreChoix(*ligne) for ligne in cur.fetchall()]
+
+
+def photos_oeuvre(id_oeuvre):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT id_photo, libelle, chemin, est_couverture FROM Photo "
+            "WHERE id_oeuvre = %s "
+            "ORDER BY est_couverture DESC, id_photo",
+            (id_oeuvre,),
+        )
+        return [PhotoOeuvre(*ligne) for ligne in cur.fetchall()]
 
 
 def trouver_fiche(id_oeuvre) -> FicheOeuvre | None:
@@ -205,7 +223,7 @@ def trouver_fiche(id_oeuvre) -> FicheOeuvre | None:
 
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT p.id_personne, p.prenom, p.nom, pers.nom_personnage, j.type_role "
+                "SELECT DISTINCT p.id_personne, p.prenom, p.nom, pers.nom_personnage, j.type_role "
                 "FROM Jouer j JOIN Personne p ON p.id_personne = j.id_personne "
                 "JOIN Personnage pers ON pers.id_personnage = j.id_personnage "
                 "WHERE j.id_film = %s OR j.id_saison IN (SELECT id_saison FROM Saison "
@@ -214,8 +232,10 @@ def trouver_fiche(id_oeuvre) -> FicheOeuvre | None:
             )
             casting = [ActeurCasting(*ligne) for ligne in cur.fetchall()]
 
+        photos = photos_oeuvre(id_oeuvre)
+
         return FicheOeuvre(
-            oeuvre, genres, realisateurs, saisons, films_saga, derivees, casting
+            oeuvre, genres, realisateurs, saisons, films_saga, derivees, casting, photos
         )
 
 
@@ -325,6 +345,15 @@ def modifier_saison(id_serie, id_saison, numero, date_premiere_episode) -> bool:
         return False
     return True
 
+
+def photos_oeuvre(id_oeuvre):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT id_photo, libelle, chemin, est_couverture FROM Photo "
+            "WHERE id_oeuvre = %s ORDER BY est_couverture DESC, id_photo",
+            (id_oeuvre,),
+        )
+        return [PhotoOeuvre(*ligne) for ligne in cur.fetchall()]
 
 def supprimer_saison(id_serie, id_saison):
     with db.connect() as conn, conn.cursor() as cur:

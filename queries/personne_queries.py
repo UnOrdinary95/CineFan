@@ -35,6 +35,7 @@ class OeuvreRealisee(NamedTuple):
 class FichePersonne(NamedTuple):
     personne: PersonneDetail
     photo: PhotoPersonne | None
+    photos: list[PhotoPersonne]
     acteur_dans: list[RoleJoue]
     realisateur_de: list[OeuvreRealisee]
 
@@ -92,6 +93,15 @@ def trouver_fiche(id_personne) -> FichePersonne | None:
 
         with conn.cursor() as cur:
             cur.execute(
+                "SELECT id_photo, chemin FROM Photo "
+                "WHERE id_personne = %s "
+                "ORDER BY est_couverture DESC, id_photo",
+                (id_personne,),
+            )
+            photos = [PhotoPersonne(*ligne) for ligne in cur.fetchall()]
+
+        with conn.cursor() as cur:
+            cur.execute(
                 "SELECT o.id_oeuvre, o.titre, o.date_parution, "
                 "pers.nom_personnage, j.type_role "
                 "FROM Jouer j "
@@ -114,10 +124,12 @@ def trouver_fiche(id_personne) -> FichePersonne | None:
             )
             realisateur_de = [OeuvreRealisee(*ligne) for ligne in cur.fetchall()]
 
-    return FichePersonne(personne, photo, acteur_dans, realisateur_de)
+    return FichePersonne(personne, photo, photos, acteur_dans, realisateur_de)
 
 
 def creer(nom, prenom, naissance):
+    if len(nom) > 50 or len(prenom) > 50:
+        return None
     try:
         with db.connect() as conn, conn.cursor() as cur:
             cur.execute(
@@ -148,7 +160,9 @@ def ajouter_casting(id_personne, id_oeuvre, nom_personnage, type_role, id_saison
                 )
                 id_personnage = cur.fetchone()[0]
 
-            cur.execute("SELECT id_serie FROM Serie WHERE id_serie = %s", (id_oeuvre,))
+            cur.execute(
+                "SELECT id_serie FROM Serie WHERE id_serie = %s", (id_oeuvre,)
+            )
             est_serie = cur.fetchone() is not None
 
             if est_serie:
@@ -160,7 +174,7 @@ def ajouter_casting(id_personne, id_oeuvre, nom_personnage, type_role, id_saison
                     )
                     ligne = cur.fetchone()
                     if ligne is None:
-                        return False
+                        return "pas_de_saison"
                     id_saison = ligne[0]
                 cur.execute(
                     "INSERT INTO Jouer (id_personne, id_personnage, id_saison, "
@@ -175,7 +189,7 @@ def ajouter_casting(id_personne, id_oeuvre, nom_personnage, type_role, id_saison
                 )
         return True
     except psycopg2.errors.UniqueViolation:
-        return False
+        return "doublon"
 
 
 def ajouter_realisateur(id_personne, id_oeuvre, id_saison=None):

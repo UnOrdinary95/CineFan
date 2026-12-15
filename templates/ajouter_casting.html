@@ -17,11 +17,7 @@
         </p>
         <p>
             <label for="nom_personnage">Personnage :</label>
-            <input type="text"
-                   id="nom_personnage"
-                   name="nom_personnage"
-                   list="personnages"
-                   required>
+            <input type="text" id="nom_personnage" name="nom_personnage" list="personnages" required maxlength="50">
             <datalist id="personnages">
                 {% for pe in personnages %}
                     <option value="{{ pe.nom_personnage }}">

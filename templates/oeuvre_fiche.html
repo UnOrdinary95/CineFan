@@ -124,6 +124,28 @@
             </p>
         </div>
     </div>
+    <h2>Photos</h2>
+    {% if fiche.photos %}
+        <div class="galerie">
+            {% for p in fiche.photos %}
+                <figure>
+                    <img src="{{ url_for('static', filename=p.chemin) }}"
+                         alt="{{ p.libelle or oeuvre.titre }}"
+                         style="max-width: 200px;">
+                    {% if p.libelle %}<figcaption>{{ p.libelle }}</figcaption>{% endif %}
+                </figure>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>Aucune photo.</p>
+    {% endif %}
+    {% if connecte %}
+        <p>
+            <a href="{{ url_for('oeuvres.ajouter_photo_oeuvre', id_oeuvre=oeuvre.id_oeuvre) }}">
+                + Ajouter une photo
+            </a>
+        </p>
+    {% endif %}
     {% if oeuvre.type_oeuvre == "serie" %}
         <h2>Saisons</h2>
         {% if fiche.saisons %}

@@ -28,6 +28,9 @@
         <form method="get" action="{{ url_for('oeuvres.creation') }}">
             <button type="submit">Ajouter une œuvre</button>
         </form>
+        <form method = "get" action="{{url_for('personnes.creation')}}">
+        <button type="submit">Ajouter une personne</button>
+        </form>
     {% endif %}
     {% include "_grille_oeuvres.html" %}
     {% if not recherche %}

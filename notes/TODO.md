@@ -99,7 +99,7 @@ Cette partie couvre la création et la lecture. La modification et la suppressio
 | Création d'une fiche personne avec anti-doublon | Olredytaken | en partie | Anti-doublon fait (`UNIQUE (nom, prenom, naissance)`). Aucun lien dans le site vers `/personnes/creation` : page atteignable seulement par l'URL. |
 | Ajout au casting (personnage, interprétation ou doublage) | Olredytaken | en partie | Fait, le personnage est créé depuis le champ texte. Limites : une série est toujours rattachée à sa première saison, doublons de personnages par la casse, nom de plus de 50 caractères non limité, message faux pour une série sans saison. Voir `notes/manquement.md`. |
 | Ajout d'un réalisateur à une œuvre | Olredytaken | oui | Choix dans les personnes existantes. Une série est rattachée à sa première saison. |
-| Ajout de photos liées à une personne ou à une œuvre | Olredytaken | non | `ajouter_photo` existe dans `personne_queries.py` mais aucune route ni formulaire ne l'appelle (aucun envoi de fichier). |
+| Ajout de photos liées à une personne ou à une œuvre | Olredytaken | oui | `ajouter_photo` existe dans `personne_queries.py` mais aucune route ni formulaire ne l'appelle (aucun envoi de fichier). |
 
 ### 5. Commentaires et favoris
 
@@ -128,10 +128,10 @@ Cette partie couvre la création et la lecture. La modification et la suppressio
 
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
-| Nombre d'œuvres par réalisateur | Olredytaken | non | |
-| Nombre moyen de messages par jour, global et par utilisateur | Olredytaken | non | |
+| Nombre d'œuvres par réalisateur | Olredytaken | oui | |
+| Nombre moyen de messages par jour, global et par utilisateur | Olredytaken | oui | |
 | Indicateur 1 : films par acteur et par genre (sortir le `ORDER BY` de la vue) | UnOrdinary | oui | Le tri est fait par la requête qui lit la vue. Voir `notes/statistiques.md`. |
-| Indicateur 2 : commentaires et œuvres distinctes par utilisateur | Olredytaken | non | |
+| Indicateur 2 : commentaires et œuvres distinctes par utilisateur | Olredytaken | oui | |
 | Indicateur 3 : moyenne de commentaires par utilisateur et par genre | UnOrdinary | oui | |
 | Page statistiques avec noms au lieu des identifiants | UnOrdinary | oui | Page `/statistiques` et top 10 sur l'accueil. Olredytaken ajoute ses statistiques en suivant le modèle (requête, partiel `_stat_*.html`, `include`). |
 

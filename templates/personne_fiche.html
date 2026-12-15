@@ -18,6 +18,16 @@
             <p><strong>Date de naissance :</strong> {{ personne.naissance.strftime("%d/%m/%Y") }}</p>
         </div>
     </div>
+    {% if fiche.photos|length > 1 %}
+    <h2>Galerie</h2>
+    <div class="galerie">
+        {% for p in fiche.photos[1:] %}
+            <img src="{{ url_for('static', filename=p.chemin) }}"
+                 alt="Photo de {{ personne.prenom }} {{ personne.nom }}"
+                 style="max-width: 200px; margin: 5px;">
+        {% endfor %}
+        </div>
+    {% endif %}
     <h2>Carrière d'acteur</h2>
     {% if fiche.acteur_dans %}
         <ul>

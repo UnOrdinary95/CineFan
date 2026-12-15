@@ -313,3 +313,20 @@ def toggle_favori(id_oeuvre):
     else:
         flash("Oeuvre retiree de vos favoris.", "success")
     return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
+
+@bp.route("/oeuvres/<int:id_oeuvre>/photo/ajouter", methods=["GET", "POST"])
+@connexion_requise
+def ajouter_photo_oeuvre(id_oeuvre):
+    if request.method == "POST":
+        libelle = request.form.get("libelle", "").strip() or None
+        chemin = request.form.get("chemin", "").strip()
+        est_couverture = request.form.get("est_couverture") == "on"
+        if not chemin:
+            flash("Le chemin de la photo est obligatoire.", "danger")
+        else:
+            oeuvre_queries.ajouter_photo(
+                libelle, chemin, est_couverture, id_oeuvre=id_oeuvre
+            )
+            flash("Photo ajoutee.", "success")
+            return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
+    return render_template("ajouter_photo.html", cible_type="oeuvre", id_cible=id_oeuvre)
