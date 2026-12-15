@@ -58,7 +58,7 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
 | Passer `app.py` en blueprints (`auth`, `oeuvres`) et déplacer le SQL dans `queries/` | UnOrdinary | oui | Blueprints `auth`, `main`, `genres` et `oeuvres`. Le panneau de modération viendra avec la section 6. |
-| Adapter au `NamedTupleCursor` et à l'autocommit désactivé | UnOrdinary | en partie | Fait pour l'authentification, les œuvres et la modération. Reste les commentaires. |
+| Adapter au `NamedTupleCursor` et à l'autocommit désactivé | UnOrdinary | en partie | Fait pour l'authentification, les œuvres, la modération et la fiche personne. Reste les commentaires, les favoris et le profil, dont les lignes sont lues par indice. |
 | Corriger `connect()` non défini dans les `except UniqueViolation` | UnOrdinary | oui | Code réécrit : la route n'appelle plus `connect()` directement. |
 | Ajouter `passlib` et `bcrypt` à `requirements.txt`, vérifier leur compatibilité | UnOrdinary | oui | Testé avec passlib 1.9.6 et bcrypt 5.1.0. `python-dotenv` ajouté aussi. |
 | `secret_key` hors du code en clair, retirer `debug=True` | UnOrdinary | oui | `SECRET_KEY` lue dans `.env` (voir `README.md`). Plus de `debug=True`. |
@@ -95,21 +95,21 @@ Cette partie couvre la création et la lecture. La modification et la suppressio
 
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
-| Fiche personne : filmographie (acteur et réalisateur), photos | Olredytaken | non | |
-| Création d'une fiche personne avec anti-doublon | Olredytaken | non | |
-| Ajout au casting (personnage, interprétation ou doublage) | Olredytaken | non | |
-| Ajout d'un réalisateur à une œuvre | Olredytaken | non | |
-| Ajout de photos liées à une personne ou à une œuvre | Olredytaken | non | |
+| Fiche personne : filmographie (acteur et réalisateur), photos | Olredytaken | en partie | Filmographie faite. Seule la photo de couverture s'affiche, pas de galerie. Requêtes réécrites en `NamedTuple` (voir `notes/manquement.md`). |
+| Création d'une fiche personne avec anti-doublon | Olredytaken | en partie | Anti-doublon fait (`UNIQUE (nom, prenom, naissance)`). Aucun lien dans le site vers `/personnes/creation` : page atteignable seulement par l'URL. |
+| Ajout au casting (personnage, interprétation ou doublage) | Olredytaken | en partie | Fait, le personnage est créé depuis le champ texte. Limites : une série est toujours rattachée à sa première saison, doublons de personnages par la casse, nom de plus de 50 caractères non limité, message faux pour une série sans saison. Voir `notes/manquement.md`. |
+| Ajout d'un réalisateur à une œuvre | Olredytaken | oui | Choix dans les personnes existantes. Une série est rattachée à sa première saison. |
+| Ajout de photos liées à une personne ou à une œuvre | Olredytaken | non | `ajouter_photo` existe dans `personne_queries.py` mais aucune route ni formulaire ne l'appelle (aucun envoi de fichier). |
 
 ### 5. Commentaires et favoris
 
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
-| Commenter une saison (le prototype ne gère que les films) | Olredytaken | non | |
-| Afficher les commentaires par volet (film ou saison) | Olredytaken | non | |
-| Supprimer son propre commentaire (DELETE) | Olredytaken | non | L'utilisateur supprime ses commentaires. Le modérateur peut supprimer n'importe lequel : voir la section 6. |
-| Ajouter / retirer une œuvre des favoris | Olredytaken | non | |
-| Page profil publique : favoris et commentaires | Olredytaken | non | |
+| Commenter une saison (le prototype ne gère que les films) | Olredytaken | oui | Route `/oeuvres/<id>/commenter`, un commentaire par volet (doublon refusé). |
+| Afficher les commentaires par volet (film ou saison) | Olredytaken | oui | Film : une liste. Série : une liste par saison. |
+| Supprimer son propre commentaire (DELETE) | Olredytaken | oui | Le bouton n'apparaît que pour l'auteur. La route vérifie seulement la connexion, sans contrôle de l'auteur côté serveur (accepté par la règle du projet sur les requêtes forgées). Le modérateur peut supprimer n'importe lequel : voir la section 6. |
+| Ajouter / retirer une œuvre des favoris | Olredytaken | oui | Bouton unique (bascule), compteur de favoris sur la fiche. |
+| Page profil publique : favoris et commentaires | Olredytaken | oui | Page `/profils/<id>`, liée depuis le pseudo de l'en-tête et ceux des commentaires. Le template lit les lignes par indice (`f[0]`, `c[3]`), et `queries/profil_queries.py` est vide. |
 
 ### 6. Modération
 
@@ -122,7 +122,7 @@ Cette partie couvre la création et la lecture. La modification et la suppressio
 | Supprimer une personne (DELETE) | UnOrdinary | non | Réservé aux modérateurs. En cascade : son casting, ses réalisations et ses photos disparaissent aussi. Reporté, comme la modification d'une personne. |
 | Supprimer une œuvre (DELETE) | UnOrdinary | oui | Réservé aux modérateurs, avec page de confirmation. Les œuvres dérivées sont détachées avant le `DELETE` : voir `notes/suppression_oeuvre.md`. |
 | Vérifier le bannissement à chaque requête, pas seulement à la connexion | UnOrdinary | oui | `before_request` `verifier_compte` : relit le statut et le rôle dans la base à chaque requête, déconnecte un compte banni, expose `g.est_moderateur`. |
-| Supprimer un commentaire quel que soit son auteur, depuis la fiche de l'œuvre (DELETE) | UnOrdinary | non | Réservé aux modérateurs. Reporté avec les commentaires d'Olredytaken, pour tester insertion et suppression ensemble. L'utilisateur supprime seulement les siens : voir la section 5. |
+| Supprimer un commentaire quel que soit son auteur, depuis la fiche de l'œuvre (DELETE) | UnOrdinary | non | Réservé aux modérateurs. Reporté avec les commentaires d'Olredytaken, pour tester insertion et suppression ensemble. Sa route `supprimer_commentaire` existe : il reste à afficher le bouton aux modérateurs. L'utilisateur supprime seulement les siens : voir la section 5. |
 
 ### 7. Statistiques
 
