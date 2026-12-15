@@ -33,7 +33,7 @@ def fiche(id_oeuvre):
         sagas = saga_queries.lister()
     if connecte and contenu.oeuvre.id_origine is None:
         oeuvres_pour_lien = oeuvre_queries.lister_pour_lien(id_oeuvre)
-    
+
     commentaires = []
     commentaires_saisons = {}
     if contenu.oeuvre.type_oeuvre == "serie":
@@ -60,6 +60,7 @@ def fiche(id_oeuvre):
         nb_favoris=nb_favoris,
         est_favori=est_favori,
     )
+
 
 @bp.route("/oeuvres/creation", methods=["GET", "POST"])
 @connexion_requise
@@ -227,7 +228,9 @@ def modification(id_oeuvre):
     )
 
 
-@bp.route("/oeuvres/<int:id_oeuvre>/saisons/<int:id_saison>/modification", methods=["POST"])
+@bp.route(
+    "/oeuvres/<int:id_oeuvre>/saisons/<int:id_saison>/modification", methods=["POST"]
+)
 @moderateur_requis
 def modifier_saison(id_oeuvre, id_saison):
     numero = request.form.get("numero", "")
@@ -268,6 +271,8 @@ def suppression(id_oeuvre):
         fiche=fiche,
         nb_commentaires=oeuvre_queries.compter_commentaires(id_oeuvre),
     )
+
+
 @bp.route("/oeuvres/<int:id_oeuvre>/commenter", methods=["POST"])
 @connexion_requise
 def commenter(id_oeuvre):

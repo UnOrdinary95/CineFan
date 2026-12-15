@@ -1,7 +1,9 @@
 from flask import Blueprint, abort, render_template
+
 from queries import oeuvre_queries, utilisateur_queries
 
 bp = Blueprint("profils", __name__)
+
 
 @bp.route("/profils/<int:id_utilisateur>")
 def afficher(id_utilisateur):

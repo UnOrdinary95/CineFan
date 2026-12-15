@@ -73,6 +73,7 @@ class FicheOeuvre(NamedTuple):
     derivees: list[OeuvreDerivee]
     casting: list[ActeurCasting]
 
+
 class Commentaire(NamedTuple):
     id_commentaire: int
     texte: str
@@ -80,13 +81,13 @@ class Commentaire(NamedTuple):
     id_utilisateur: int
     pseudo: str
 
+
 class ActeurCasting(NamedTuple):
     id_personne: int
     prenom: str
     nom: str
     nom_personnage: str
     type_role: str
-
 
 
 def lister(recherche=None, id_genre=None) -> list[OeuvreCarte]:
@@ -202,7 +203,6 @@ def trouver_fiche(id_oeuvre) -> FicheOeuvre | None:
             )
             derivees = [OeuvreDerivee(*ligne) for ligne in cur.fetchall()]
 
-        
         with conn.cursor() as cur:
             cur.execute(
                 "SELECT p.id_personne, p.prenom, p.nom, pers.nom_personnage, j.type_role "
@@ -214,7 +214,9 @@ def trouver_fiche(id_oeuvre) -> FicheOeuvre | None:
             )
             casting = [ActeurCasting(*ligne) for ligne in cur.fetchall()]
 
-        return FicheOeuvre(oeuvre, genres, realisateurs, saisons, films_saga, derivees, casting)
+        return FicheOeuvre(
+            oeuvre, genres, realisateurs, saisons, films_saga, derivees, casting
+        )
 
 
 def creer(titre, date_parution, synopsis, type_oeuvre, ids_genres, id_utilisateur):
@@ -423,9 +425,7 @@ def est_favori(id_oeuvre, id_utilisateur):
 
 def compter_favoris(id_oeuvre):
     with db.connect() as conn, conn.cursor() as cur:
-        cur.execute(
-            "SELECT COUNT(*) FROM Apprecier WHERE id_oeuvre = %s", (id_oeuvre,)
-        )
+        cur.execute("SELECT COUNT(*) FROM Apprecier WHERE id_oeuvre = %s", (id_oeuvre,))
         return cur.fetchone()[0]
 
 

@@ -102,6 +102,7 @@ def trouver_par_pseudo(pseudo) -> Utilisateur | None:
         return None
     return Utilisateur(*ligne)
 
+
 def trouver(id_utilisateur) -> Utilisateur | None:
     with db.connect() as conn, conn.cursor() as cur:
         cur.execute(
