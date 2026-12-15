@@ -33,14 +33,33 @@ def fiche(id_oeuvre):
         sagas = saga_queries.lister()
     if connecte and contenu.oeuvre.id_origine is None:
         oeuvres_pour_lien = oeuvre_queries.lister_pour_lien(id_oeuvre)
+    
+    commentaires = []
+    commentaires_saisons = {}
+    if contenu.oeuvre.type_oeuvre == "serie":
+        for saison in contenu.saisons:
+            commentaires_saisons[saison.id_saison] = oeuvre_queries.commentaires_saison(
+                saison.id_saison
+            )
+    else:
+        commentaires = oeuvre_queries.commentaires_film(id_oeuvre)
+
+    nb_favoris = oeuvre_queries.compter_favoris(id_oeuvre)
+    est_favori = False
+    if connecte:
+        est_favori = oeuvre_queries.est_favori(id_oeuvre, session["id_utilisateur"])
+
     return render_template(
         "oeuvre_fiche.html",
         fiche=contenu,
         sagas=sagas,
         oeuvres_pour_lien=oeuvres_pour_lien,
         types_lien=TYPES_LIEN,
+        commentaires=commentaires,
+        commentaires_saisons=commentaires_saisons,
+        nb_favoris=nb_favoris,
+        est_favori=est_favori,
     )
-
 
 @bp.route("/oeuvres/creation", methods=["GET", "POST"])
 @connexion_requise
@@ -208,9 +227,7 @@ def modification(id_oeuvre):
     )
 
 
-@bp.route(
-    "/oeuvres/<int:id_oeuvre>/saisons/<int:id_saison>/modification", methods=["POST"]
-)
+@bp.route("/oeuvres/<int:id_oeuvre>/saisons/<int:id_saison>/modification", methods=["POST"])
 @moderateur_requis
 def modifier_saison(id_oeuvre, id_saison):
     numero = request.form.get("numero", "")
@@ -251,3 +268,43 @@ def suppression(id_oeuvre):
         fiche=fiche,
         nb_commentaires=oeuvre_queries.compter_commentaires(id_oeuvre),
     )
+@bp.route("/oeuvres/<int:id_oeuvre>/commenter", methods=["POST"])
+@connexion_requise
+def commenter(id_oeuvre):
+    texte = request.form.get("texte", "").strip()
+    id_saison = request.form.get("id_saison")
+    if not texte:
+        flash("Le commentaire ne peut pas etre vide.", "danger")
+        return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
+    if id_saison:
+        ok = oeuvre_queries.ajouter_commentaire_saison(
+            texte, session["id_utilisateur"], id_saison
+        )
+    else:
+        ok = oeuvre_queries.ajouter_commentaire_film(
+            texte, session["id_utilisateur"], id_oeuvre
+        )
+    if ok:
+        flash("Commentaire publie !", "success")
+    else:
+        flash("Vous avez deja commente ce volet.", "danger")
+    return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
+
+
+@bp.route("/commentaires/<int:id_commentaire>/supprimer", methods=["POST"])
+@connexion_requise
+def supprimer_commentaire(id_commentaire):
+    oeuvre_queries.supprimer_commentaire(id_commentaire)
+    flash("Commentaire supprime.", "success")
+    return redirect(request.referrer or url_for("main.index"))
+
+
+@bp.route("/oeuvres/<int:id_oeuvre>/favori", methods=["POST"])
+@connexion_requise
+def toggle_favori(id_oeuvre):
+    ajoute = oeuvre_queries.toggle_favori(id_oeuvre, session["id_utilisateur"])
+    if ajoute:
+        flash("Oeuvre ajoutee a vos favoris !", "success")
+    else:
+        flash("Oeuvre retiree de vos favoris.", "success")
+    return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))

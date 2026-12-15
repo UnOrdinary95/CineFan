@@ -101,3 +101,16 @@ def trouver_par_pseudo(pseudo) -> Utilisateur | None:
     if ligne is None:
         return None
     return Utilisateur(*ligne)
+
+def trouver(id_utilisateur) -> Utilisateur | None:
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT id_utilisateur, pseudo, email, mot_de_passe, "
+            "est_moderateur, est_banni "
+            "FROM Utilisateur WHERE id_utilisateur = %s",
+            (id_utilisateur,),
+        )
+        ligne = cur.fetchone()
+    if ligne is None:
+        return None
+    return Utilisateur(*ligne)

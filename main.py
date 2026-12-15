@@ -20,6 +20,8 @@ from routes.genre_route import bp as bp_genres
 from routes.main_route import bp as bp_main
 from routes.moderation_route import bp as bp_moderation
 from routes.oeuvre_route import bp as bp_oeuvres
+from routes.personne_route import bp as bp_personnes
+from routes.profil_route import bp as bp_profils
 from routes.stats_route import bp as bp_stats
 
 try:
@@ -39,6 +41,8 @@ app.register_blueprint(bp_auth)
 app.register_blueprint(bp_genres)
 app.register_blueprint(bp_oeuvres)
 app.register_blueprint(bp_stats)
+app.register_blueprint(bp_personnes)
+app.register_blueprint(bp_profils)
 
 
 POINTS_ENTREE_SUPER_ADMIN = {"admin.panneau", "admin.promouvoir", "admin.retrograder"}

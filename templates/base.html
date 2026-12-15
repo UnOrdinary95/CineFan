@@ -18,7 +18,7 @@
                         {% endif %}
                         {% if session.get("pseudo") %}
                             {% if g.est_moderateur %}<a href="{{ url_for('moderation.panneau') }}">Modération</a>{% endif %}
-                            <span>{{ session['pseudo'] }}</span>
+                            <a href="{{ url_for('profils.afficher', id_utilisateur=session['id_utilisateur']) }}">{{ session['pseudo'] }}</a>
                             <form class="formulaire-en-ligne"
                                   method="post"
                                   action="{{ url_for('auth.deconnexion') }}">

@@ -71,6 +71,22 @@ class FicheOeuvre(NamedTuple):
     saisons: list[Saison]
     films_saga: list[OeuvreCarte]
     derivees: list[OeuvreDerivee]
+    casting: list[ActeurCasting]
+
+class Commentaire(NamedTuple):
+    id_commentaire: int
+    texte: str
+    date_publication: object
+    id_utilisateur: int
+    pseudo: str
+
+class ActeurCasting(NamedTuple):
+    id_personne: int
+    prenom: str
+    nom: str
+    nom_personnage: str
+    type_role: str
+
 
 
 def lister(recherche=None, id_genre=None) -> list[OeuvreCarte]:
@@ -186,7 +202,19 @@ def trouver_fiche(id_oeuvre) -> FicheOeuvre | None:
             )
             derivees = [OeuvreDerivee(*ligne) for ligne in cur.fetchall()]
 
-    return FicheOeuvre(oeuvre, genres, realisateurs, saisons, films_saga, derivees)
+        
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT p.id_personne, p.prenom, p.nom, pers.nom_personnage, j.type_role "
+                "FROM Jouer j JOIN Personne p ON p.id_personne = j.id_personne "
+                "JOIN Personnage pers ON pers.id_personnage = j.id_personnage "
+                "WHERE j.id_film = %s OR j.id_saison IN (SELECT id_saison FROM Saison "
+                "WHERE id_serie = %s) ORDER BY p.nom, p.prenom",
+                (id_oeuvre, id_oeuvre),
+            )
+            casting = [ActeurCasting(*ligne) for ligne in cur.fetchall()]
+
+        return FicheOeuvre(oeuvre, genres, realisateurs, saisons, films_saga, derivees, casting)
 
 
 def creer(titre, date_parution, synopsis, type_oeuvre, ids_genres, id_utilisateur):
@@ -324,3 +352,126 @@ def supprimer(id_oeuvre):
             (id_oeuvre,),
         )
         cur.execute("DELETE FROM Oeuvre WHERE id_oeuvre = %s", (id_oeuvre,))
+
+
+def commentaires_film(id_film):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT c.id_commentaire, c.texte, c.date_publication, c.id_utilisateur, u.pseudo "
+            "FROM Commentaire c "
+            "JOIN Utilisateur u ON u.id_utilisateur = c.id_utilisateur "
+            "WHERE c.id_film = %s ORDER BY c.date_publication DESC",
+            (id_film,),
+        )
+        return [Commentaire(*ligne) for ligne in cur.fetchall()]
+
+
+def commentaires_saison(id_saison):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT c.id_commentaire, c.texte, c.date_publication, "
+            "c.id_utilisateur, u.pseudo "
+            "FROM Commentaire c "
+            "JOIN Utilisateur u ON u.id_utilisateur = c.id_utilisateur "
+            "WHERE c.id_saison = %s ORDER BY c.date_publication DESC",
+            (id_saison,),
+        )
+        return [Commentaire(*ligne) for ligne in cur.fetchall()]
+
+
+def ajouter_commentaire_film(texte, id_utilisateur, id_film):
+    try:
+        with db.connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO Commentaire (texte, id_utilisateur, id_film) "
+                "VALUES (%s, %s, %s)",
+                (texte, id_utilisateur, id_film),
+            )
+        return True
+    except psycopg2.errors.UniqueViolation:
+        return False
+
+
+def ajouter_commentaire_saison(texte, id_utilisateur, id_saison):
+    try:
+        with db.connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO Commentaire (texte, id_utilisateur, id_saison) "
+                "VALUES (%s, %s, %s)",
+                (texte, id_utilisateur, id_saison),
+            )
+        return True
+    except psycopg2.errors.UniqueViolation:
+        return False
+
+
+def supprimer_commentaire(id_commentaire):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "DELETE FROM Commentaire WHERE id_commentaire = %s", (id_commentaire,)
+        )
+
+
+def est_favori(id_oeuvre, id_utilisateur):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT 1 FROM Apprecier WHERE id_oeuvre = %s AND id_utilisateur = %s",
+            (id_oeuvre, id_utilisateur),
+        )
+        return cur.fetchone() is not None
+
+
+def compter_favoris(id_oeuvre):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT COUNT(*) FROM Apprecier WHERE id_oeuvre = %s", (id_oeuvre,)
+        )
+        return cur.fetchone()[0]
+
+
+def toggle_favori(id_oeuvre, id_utilisateur):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT 1 FROM Apprecier WHERE id_oeuvre = %s AND id_utilisateur = %s",
+            (id_oeuvre, id_utilisateur),
+        )
+        if cur.fetchone():
+            cur.execute(
+                "DELETE FROM Apprecier WHERE id_oeuvre = %s AND id_utilisateur = %s",
+                (id_oeuvre, id_utilisateur),
+            )
+            return False
+        cur.execute(
+            "INSERT INTO Apprecier (id_oeuvre, id_utilisateur) VALUES (%s, %s)",
+            (id_oeuvre, id_utilisateur),
+        )
+        return True
+
+
+def favoris_utilisateur(id_utilisateur):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT o.id_oeuvre, o.titre, o.date_parution "
+            "FROM Apprecier a JOIN Oeuvre o ON o.id_oeuvre = a.id_oeuvre "
+            "WHERE a.id_utilisateur = %s ORDER BY o.titre",
+            (id_utilisateur,),
+        )
+        return cur.fetchall()
+
+
+def commentaires_utilisateur(id_utilisateur):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT c.id_commentaire, c.texte, c.date_publication, "
+            "COALESCE(o.id_oeuvre, s.id_serie) AS id_oeuvre, "
+            "COALESCE(o.titre, so.titre) AS titre, "
+            "s.numero "
+            "FROM Commentaire c "
+            "LEFT JOIN Oeuvre o ON o.id_oeuvre = c.id_film "
+            "LEFT JOIN Saison s ON s.id_saison = c.id_saison "
+            "LEFT JOIN Oeuvre so ON so.id_oeuvre = s.id_serie "
+            "WHERE c.id_utilisateur = %s "
+            "ORDER BY c.date_publication DESC",
+            (id_utilisateur,),
+        )
+        return cur.fetchall()

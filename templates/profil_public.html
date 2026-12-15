@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titre %}Profil de {{ utilisateur.pseudo }} - CinéFan{% endblock %}
+{% block contenu %}
+    <p>
+        <a href="{{ url_for('main.index') }}">Retour à l'accueil</a>
+    </p>
+    <h1>Profil de {{ utilisateur.pseudo }}</h1>
+    {% if utilisateur.est_moderateur %}
+        <p><em>Modérateur</em></p>
+    {% endif %}
+    {% if utilisateur.est_banni %}
+        <p><em>Compte banni</em></p>
+    {% endif %}
+
+    <h2>Œuvres favorites ({{ favoris|length }})</h2>
+    {% if favoris %}
+        <ul>
+            {% for f in favoris %}
+                <li>
+                    <a href="{{ url_for('oeuvres.fiche', id_oeuvre=f[0]) }}">{{ f[1] }}</a>
+                    {% if f[2] %}({{ f[2] }}){% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Aucune œuvre favorite pour l'instant.</p>
+    {% endif %}
+
+    <h2>Commentaires ({{ commentaires|length }})</h2>
+    {% if commentaires %}
+        {% for c in commentaires %}
+            <div>
+                <p>
+                    Sur <a href="{{ url_for('oeuvres.fiche', id_oeuvre=c[3]) }}">{{ c[4] }}</a>
+                    {% if c[5] %} - Saison {{ c[5] }}{% endif %}
+                    <small>({{ c[2].strftime("%d/%m/%Y à %H:%M") }})</small>
+                </p>
+                <p>{{ c[1] }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Aucun commentaire.</p>
+    {% endif %}
+{% endblock %}
