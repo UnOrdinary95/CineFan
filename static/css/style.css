@@ -76,6 +76,11 @@ header {
   display: flex;
   flex-wrap: wrap;
   gap: 2rem;
+  align-items: flex-start;
+}
+
+.fiche h1 {
+  margin-top: 0;
 }
 
 .fiche img {
