@@ -1,8 +1,10 @@
 from datetime import date
 from typing import NamedTuple
+
 import psycopg2.errors
+
 import db
-from db import query
+
 
 class PersonneDetail(NamedTuple):
     id_personne: int
@@ -10,14 +12,43 @@ class PersonneDetail(NamedTuple):
     prenom: str
     naissance: date
 
+
+class PhotoPersonne(NamedTuple):
+    id_photo: int
+    chemin: str
+
+
+class RoleJoue(NamedTuple):
+    id_oeuvre: int
+    titre: str
+    date_parution: date | None
+    nom_personnage: str
+    type_role: str
+
+
+class OeuvreRealisee(NamedTuple):
+    id_oeuvre: int
+    titre: str
+    date_parution: date | None
+
+
+class FichePersonne(NamedTuple):
+    personne: PersonneDetail
+    photo: PhotoPersonne | None
+    acteur_dans: list[RoleJoue]
+    realisateur_de: list[OeuvreRealisee]
+
+
 class Personne(NamedTuple):
     id_personne: int
     prenom: str
     nom: str
 
+
 class Personnage(NamedTuple):
     id_personnage: int
     nom_personnage: str
+
 
 def lister() -> list[Personne]:
     with db.connect() as conn, conn.cursor() as cur:
@@ -25,6 +56,7 @@ def lister() -> list[Personne]:
             "SELECT id_personne, prenom, nom FROM Personne ORDER BY nom, prenom"
         )
         return [Personne(*ligne) for ligne in cur.fetchall()]
+
 
 def lister_personnages() -> list[Personnage]:
     with db.connect() as conn, conn.cursor() as cur:
@@ -34,45 +66,55 @@ def lister_personnages() -> list[Personnage]:
         )
         return [Personnage(*ligne) for ligne in cur.fetchall()]
 
-def trouver_fiche(id_personne):
-    personnes = query(
-        "SELECT id_personne, nom, prenom, naissance FROM Personne "
-        "WHERE id_personne = %s",
-        (id_personne,),
-    )
-    if not personnes:
-        return None
-    personne = PersonneDetail(*personnes[0])
 
-    photos = query(
-        "SELECT * FROM Photo WHERE id_personne = %s AND est_couverture = TRUE",
-        (id_personne,),
-    )
-    photo = photos[0] if photos else None
+def trouver_fiche(id_personne) -> FichePersonne | None:
+    with db.connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT id_personne, nom, prenom, naissance FROM Personne "
+                "WHERE id_personne = %s",
+                (id_personne,),
+            )
+            ligne = cur.fetchone()
+            if ligne is None:
+                return None
+            personne = PersonneDetail(*ligne)
 
-    acteur_dans = query(
-        "SELECT o.id_oeuvre, o.titre, o.date_parution, pers.nom_personnage, j.type_role "
-        "FROM Jouer j JOIN Personnage pers ON pers.id_personnage = j.id_personnage "
-        "JOIN Oeuvre o ON o.id_oeuvre = COALESCE(j.id_film, "
-        "(SELECT id_serie FROM Saison WHERE id_saison = j.id_saison)) "
-        "WHERE j.id_personne = %s ORDER BY o.date_parution DESC",
-        (id_personne,),
-    )
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT id_photo, chemin FROM Photo "
+                "WHERE id_personne = %s AND est_couverture "
+                "ORDER BY id_photo LIMIT 1",
+                (id_personne,),
+            )
+            ligne = cur.fetchone()
+            photo = PhotoPersonne(*ligne) if ligne else None
 
-    realisateur_de = query(
-        "SELECT o.id_oeuvre, o.titre, o.date_parution "
-        "FROM Realiser r JOIN Oeuvre o ON o.id_oeuvre = COALESCE(r.id_film, "
-        "(SELECT id_serie FROM Saison WHERE id_saison = r.id_saison)) "
-        "WHERE r.id_personne = %s ORDER BY o.date_parution DESC",
-        (id_personne,),
-    )
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT o.id_oeuvre, o.titre, o.date_parution, "
+                "pers.nom_personnage, j.type_role "
+                "FROM Jouer j "
+                "JOIN Personnage pers ON pers.id_personnage = j.id_personnage "
+                "JOIN Oeuvre o ON o.id_oeuvre = COALESCE(j.id_film, "
+                "(SELECT id_serie FROM Saison WHERE id_saison = j.id_saison)) "
+                "WHERE j.id_personne = %s ORDER BY o.date_parution DESC",
+                (id_personne,),
+            )
+            acteur_dans = [RoleJoue(*ligne) for ligne in cur.fetchall()]
 
-    return {
-        "personne": personne,
-        "photo": photo,
-        "acteur_dans": acteur_dans,
-        "realisateur_de": realisateur_de,
-    }
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT o.id_oeuvre, o.titre, o.date_parution "
+                "FROM Realiser r "
+                "JOIN Oeuvre o ON o.id_oeuvre = COALESCE(r.id_film, "
+                "(SELECT id_serie FROM Saison WHERE id_saison = r.id_saison)) "
+                "WHERE r.id_personne = %s ORDER BY o.date_parution DESC",
+                (id_personne,),
+            )
+            realisateur_de = [OeuvreRealisee(*ligne) for ligne in cur.fetchall()]
+
+    return FichePersonne(personne, photo, acteur_dans, realisateur_de)
 
 
 def creer(nom, prenom, naissance):
@@ -106,9 +148,7 @@ def ajouter_casting(id_personne, id_oeuvre, nom_personnage, type_role, id_saison
                 )
                 id_personnage = cur.fetchone()[0]
 
-            cur.execute(
-                "SELECT id_serie FROM Serie WHERE id_serie = %s", (id_oeuvre,)
-            )
+            cur.execute("SELECT id_serie FROM Serie WHERE id_serie = %s", (id_oeuvre,))
             est_serie = cur.fetchone() is not None
 
             if est_serie:
@@ -141,9 +181,7 @@ def ajouter_casting(id_personne, id_oeuvre, nom_personnage, type_role, id_saison
 def ajouter_realisateur(id_personne, id_oeuvre, id_saison=None):
     try:
         with db.connect() as conn, conn.cursor() as cur:
-            cur.execute(
-                "SELECT id_serie FROM Serie WHERE id_serie = %s", (id_oeuvre,)
-            )
+            cur.execute("SELECT id_serie FROM Serie WHERE id_serie = %s", (id_oeuvre,))
             est_serie = cur.fetchone() is not None
 
             if est_serie:
@@ -158,8 +196,7 @@ def ajouter_realisateur(id_personne, id_oeuvre, id_saison=None):
                         return False
                     id_saison = ligne[0]
                 cur.execute(
-                    "INSERT INTO Realiser (id_personne, id_saison) "
-                    "VALUES (%s, %s)",
+                    "INSERT INTO Realiser (id_personne, id_saison) VALUES (%s, %s)",
                     (id_personne, id_saison),
                 )
             else:
