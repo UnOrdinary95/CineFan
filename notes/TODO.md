@@ -58,7 +58,7 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
 | Passer `app.py` en blueprints (`auth`, `oeuvres`) et déplacer le SQL dans `queries/` | UnOrdinary | oui | Blueprints `auth`, `main`, `genres` et `oeuvres`. Le panneau de modération viendra avec la section 6. |
-| Adapter au `NamedTupleCursor` et à l'autocommit désactivé | UnOrdinary | en partie | Fait pour l'authentification, les œuvres, la modération et la fiche personne. Reste les commentaires, les favoris et le profil, dont les lignes sont lues par indice. |
+| Adapter au `NamedTupleCursor` et à l'autocommit désactivé | UnOrdinary | oui | Authentification, œuvres, modération, personnes, commentaires, favoris et profil (`queries/profil_queries.py`, lignes en `NamedTuple`). |
 | Corriger `connect()` non défini dans les `except UniqueViolation` | UnOrdinary | oui | Code réécrit : la route n'appelle plus `connect()` directement. |
 | Ajouter `passlib` et `bcrypt` à `requirements.txt`, vérifier leur compatibilité | UnOrdinary | oui | Testé avec passlib 1.9.6 et bcrypt 5.1.0. `python-dotenv` ajouté aussi. |
 | `secret_key` hors du code en clair, retirer `debug=True` | UnOrdinary | oui | `SECRET_KEY` lue dans `.env` (voir `README.md`). Plus de `debug=True`. |
@@ -84,8 +84,8 @@ Cette partie couvre la création et la lecture. La modification et la suppressio
 | Filtre ou navigation par genre | UnOrdinary | oui | Liste des genres sur l'accueil, page `/genres/<id>` avec couvertures. |
 | Fiche œuvre : type, genres, réalisateurs, saga, liens suite/spin-off | UnOrdinary | oui | Réalisateurs et auteur sans lien (liens : tâches d'Olredytaken). |
 | Fiche série (saisons et dates) et fiche saga (films par date) | UnOrdinary | oui | Saisons avec date du premier épisode ; autres films de la saga sur la fiche d'un film. |
-| Création d'une œuvre (film ou série) avec ses genres, en une transaction | UnOrdinary | oui | Une transaction : Oeuvre, Film ou Serie, Classer. Genres choisis dans la base. |
-| Ajout d'une saison à une série, d'un film à une saga | UnOrdinary | oui | Nouvelle saga possible depuis la fiche. Rattacher un film à une saga est un UPDATE de `Film.id_saga`. |
+| Création d'une œuvre (film ou série) avec ses genres, en une transaction | UnOrdinary | oui | Une transaction : Oeuvre, Film ou Serie, Classer, et la saison 1 d'une série (date du premier épisode = date de parution). Genres choisis dans la base. |
+| Ajout d'une saison à une série, d'un film à une saga | UnOrdinary | oui | Le numéro de la saison est calculé (dernier numéro + 1), pas saisi. Nouvelle saga possible depuis la fiche. Rattacher un film à une saga est un UPDATE de `Film.id_saga`. |
 | Saisie d'un lien suite / spin-off entre deux œuvres | UnOrdinary | oui | Menu déroulant de toutes les œuvres ; refusé si l'œuvre a déjà une origine ou en cas de lien circulaire direct. |
 | Anti-doublon à la création (titre + date) avec message clair | UnOrdinary | oui | `UNIQUE (titre, date_parution)` + `flash`. Date obligatoire (un `NULL` échapperait à l'unicité). Saga : vérification dans la route, sans contrainte en base. |
 
@@ -95,11 +95,11 @@ Cette partie couvre la création et la lecture. La modification et la suppressio
 
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
-| Fiche personne : filmographie (acteur et réalisateur), photos | Olredytaken | en partie | Filmographie faite. Seule la photo de couverture s'affiche, pas de galerie. Requêtes réécrites en `NamedTuple` (voir `notes/manquement.md`). |
-| Création d'une fiche personne avec anti-doublon | Olredytaken | en partie | Anti-doublon fait (`UNIQUE (nom, prenom, naissance)`). Aucun lien dans le site vers `/personnes/creation` : page atteignable seulement par l'URL. |
-| Ajout au casting (personnage, interprétation ou doublage) | Olredytaken | en partie | Fait, le personnage est créé depuis le champ texte. Limites : une série est toujours rattachée à sa première saison, doublons de personnages par la casse, nom de plus de 50 caractères non limité, message faux pour une série sans saison. Voir `notes/manquement.md`. |
-| Ajout d'un réalisateur à une œuvre | Olredytaken | oui | Choix dans les personnes existantes. Une série est rattachée à sa première saison. |
-| Ajout de photos liées à une personne ou à une œuvre | Olredytaken | oui | `ajouter_photo` existe dans `personne_queries.py` mais aucune route ni formulaire ne l'appelle (aucun envoi de fichier). |
+| Fiche personne : filmographie (acteur et réalisateur), photos | Olredytaken | oui | Filmographie, photo de couverture et galerie des autres photos. Requêtes en `NamedTuple`. |
+| Création d'une fiche personne avec anti-doublon | Olredytaken | oui | Anti-doublon par `UNIQUE (nom, prenom, naissance)`. Liens depuis l'accueil et depuis les pages d'ajout au casting et de réalisateur. |
+| Ajout au casting (personnage, interprétation ou doublage) | Olredytaken | oui | Le personnage est créé depuis le champ texte, sans tenir compte de la casse. Pour une série, la saison se choisit dans le formulaire. Limite : un même acteur et un même personnage ne peuvent pas être en interprétation et en doublage (voir `notes/personnes.md`). |
+| Ajout d'un réalisateur à une œuvre | Olredytaken | oui | Choix dans les personnes existantes, avec la saison pour une série. |
+| Ajout de photos liées à une personne ou à une œuvre | Olredytaken | oui | Envoi d'un fichier (JPEG, PNG, WebP, 5 Mo) depuis la fiche d'une œuvre ou d'une personne, avec légende et case « couverture » qui remplace l'actuelle. Voir `notes/photos.md`. |
 
 ### 5. Commentaires et favoris
 
@@ -118,18 +118,18 @@ Cette partie couvre la création et la lecture. La modification et la suppressio
 | Panneau de modération migré (bannir/débannir) | UnOrdinary | oui | Panneau `/moderation` avec recherche par pseudo. Les modérateurs sont exclus de la liste. Voir `notes/moderation.md`. |
 | Compte super admin : créer et rétrograder des modérateurs | UnOrdinary | oui | Voir `notes/super_admin.md`. Panneau `/admin` avec recherche par pseudo, `before_request` qui enferme le super admin. |
 | Modifier une fiche d'œuvre : titre, date, genres, synopsis, saisons, saga, lien (UPDATE) | UnOrdinary | oui | Réservé aux modérateurs, page `/oeuvres/<id>/modification`. Le type film ou série n'est pas modifiable (le casting, les commentaires et les saisons y sont rattachés). Saisons modifiables et supprimables sur la même page. |
-| Modifier une fiche de personne : nom, prénom, naissance (UPDATE) | UnOrdinary | non | Réservé aux modérateurs. Reporté : à faire avec les fiches personnes d'Olredytaken, pour tester insertion et suppression ensemble. |
-| Supprimer une personne (DELETE) | UnOrdinary | non | Réservé aux modérateurs. En cascade : son casting, ses réalisations et ses photos disparaissent aussi. Reporté, comme la modification d'une personne. |
+| Modifier une fiche de personne : nom, prénom, naissance (UPDATE) | UnOrdinary | oui | Réservé aux modérateurs, page `/personnes/<id>/modification` (formulaire partagé avec la création, anti-doublon `UNIQUE (nom, prenom, naissance)`). |
+| Supprimer une personne (DELETE) | UnOrdinary | oui | Réservé aux modérateurs, avec page de confirmation (rôles, réalisations et photos supprimés en cascade). Les personnages joués restent dans `Personnage` : voir `notes/personnes.md`. |
 | Supprimer une œuvre (DELETE) | UnOrdinary | oui | Réservé aux modérateurs, avec page de confirmation. Les œuvres dérivées sont détachées avant le `DELETE` : voir `notes/suppression_oeuvre.md`. |
 | Vérifier le bannissement à chaque requête, pas seulement à la connexion | UnOrdinary | oui | `before_request` `verifier_compte` : relit le statut et le rôle dans la base à chaque requête, déconnecte un compte banni, expose `g.est_moderateur`. |
-| Supprimer un commentaire quel que soit son auteur, depuis la fiche de l'œuvre (DELETE) | UnOrdinary | non | Réservé aux modérateurs. Reporté avec les commentaires d'Olredytaken, pour tester insertion et suppression ensemble. Sa route `supprimer_commentaire` existe : il reste à afficher le bouton aux modérateurs. L'utilisateur supprime seulement les siens : voir la section 5. |
+| Supprimer un commentaire quel que soit son auteur, depuis la fiche de l'œuvre (DELETE) | UnOrdinary | oui | Bouton « Supprimer (modération) » sur chaque commentaire de la fiche de l'œuvre, pour les modérateurs ; l'auteur garde « Supprimer mon commentaire ». Route d'Olredytaken réutilisée. |
 
 ### 7. Statistiques
 
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
 | Nombre d'œuvres par réalisateur | Olredytaken | oui | |
-| Nombre moyen de messages par jour, global et par utilisateur | Olredytaken | oui | |
+| Nombre moyen de messages par jour, global et par utilisateur | Olredytaken | oui | Nombre de commentaires divisé par le nombre de jours depuis le premier commentaire. Voir `notes/statistiques.md`. |
 | Indicateur 1 : films par acteur et par genre (sortir le `ORDER BY` de la vue) | UnOrdinary | oui | Le tri est fait par la requête qui lit la vue. Voir `notes/statistiques.md`. |
 | Indicateur 2 : commentaires et œuvres distinctes par utilisateur | Olredytaken | oui | |
 | Indicateur 3 : moyenne de commentaires par utilisateur et par genre | UnOrdinary | oui | |
