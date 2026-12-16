@@ -1,8 +1,29 @@
+:root {
+  color-scheme: dark;
+  --fond: #0c1410;
+  --surface: #15201a;
+  --bordure: #566b5f;
+  --texte: #edf5f0;
+  --texte-secondaire: #a2b5a9;
+  --accent: #a3e635;
+  --danger: #f87171;
+  --succes: #4ade80;
+  --police-titres: "DM Serif Display", Georgia, serif;
+  --police-texte: "DM Sans", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  margin: 0;
-  min-height: 100vh;
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--police-texte);
 }
 
 .conteneur {
@@ -10,35 +31,131 @@ body {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 1rem;
-  box-sizing: border-box;
 }
 
 header {
-  border-bottom: 1px solid;
+  border-bottom: 1px solid var(--bordure);
+  background: var(--surface);
 }
 
 .entete {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding-top: 1rem;
-  padding-bottom: 1rem;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
 }
 
 .logo {
-  font-size: 2rem;
-  font-weight: bold;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--texte);
+  font-family: var(--police-titres);
+  font-size: 1.8rem;
+  line-height: 1;
   text-decoration: none;
+}
+
+.logo img {
+  display: block;
+  width: 2.7rem;
+  height: 1.5rem;
+  object-fit: fill;
+}
+
+.recherche-entete button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 2.6rem;
+  padding: 0.45rem;
+}
+
+.recherche-entete button img {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.entete nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--texte);
 }
 
 .entete nav a,
 .entete nav span {
-  margin-left: 1rem;
+  color: var(--texte-secondaire);
+}
+
+.entete nav a:hover {
+  color: var(--accent);
 }
 
 .formulaire-en-ligne {
   display: inline;
-  margin-left: 1rem;
+  margin-left: 0.25rem;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.45rem;
+  background: var(--accent);
+  color: var(--fond);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.08);
+}
+
+input,
+select,
+textarea {
+  max-width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--bordure);
+  border-radius: 0.4rem;
+  background: var(--fond);
+  color: var(--texte);
+}
+
+textarea {
+  width: min(100%, 40rem);
+}
+
+.recherche-entete {
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  max-width: 480px;
+  margin: 0 1rem;
+}
+
+.recherche-entete input {
+  flex: 1;
+  min-width: 0;
 }
 
 .liste-horizontale {
@@ -61,11 +178,17 @@ header {
   display: block;
   width: 100%;
   aspect-ratio: 2 / 3;
+  border-radius: 0.45rem;
   object-fit: cover;
 }
 
 .carte a {
+  color: var(--texte);
   text-decoration: none;
+}
+
+.carte a:hover {
+  color: var(--accent);
 }
 
 .carte span {
@@ -75,16 +198,16 @@ header {
 .fiche {
   display: flex;
   flex-wrap: wrap;
-  gap: 2rem;
   align-items: flex-start;
+  gap: 2rem;
 }
 
 .rangee {
   display: flex;
   gap: 1rem;
   overflow-x: auto;
-  padding: 0 0 0.75rem;
   margin: 0;
+  padding: 0 0 0.75rem;
   list-style: none;
 }
 
@@ -98,28 +221,16 @@ header {
 
 .galerie img {
   display: block;
-  height: 200px;
   width: auto;
+  height: 200px;
+  border-radius: 0.4rem;
 }
 
 .entete-section {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 1rem;
-}
-
-.recherche-entete {
-  display: flex;
-  flex: 1;
-  gap: 0.5rem;
-  max-width: 480px;
-  margin: 0 1rem;
-}
-
-.recherche-entete input {
-  flex: 1;
-  min-width: 0;
 }
 
 .fiche h1 {
@@ -135,15 +246,75 @@ header {
   flex: none;
   width: 240px;
   aspect-ratio: 2 / 3;
+  border-radius: 0.45rem;
   object-fit: cover;
 }
 
 main {
   flex: 1;
+  padding-top: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+.success,
+.danger {
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid;
+  border-left-width: 4px;
+  border-radius: 0.4rem;
+}
+
+.success {
+  border-color: var(--succes);
+  background: #10251a;
+  color: var(--succes);
+}
+
+.danger {
+  border-color: var(--danger);
+  background: #281819;
+  color: var(--danger);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--texte);
+  font-family: var(--police-titres);
+  font-weight: 400;
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+}
+
+h2 {
+  margin-top: 2rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--bordure);
+  text-align: left;
+}
+
+th {
+  background: var(--surface);
+  color: var(--texte-secondaire);
+  font-weight: 600;
 }
 
 footer {
-  border-top: 1px solid;
+  border-top: 1px solid var(--bordure);
   padding: 1rem 0;
+  color: var(--texte-secondaire);
   text-align: center;
 }
