@@ -33,6 +33,7 @@ else:
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", secrets.token_hex(32))
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
 app.register_blueprint(bp_admin)
 app.register_blueprint(bp_moderation)
@@ -70,6 +71,13 @@ def verifier_compte():
         return redirect(url_for("auth.connexion"))
     g.est_moderateur = droits.est_moderateur
     return None
+
+
+@app.errorhandler(413)
+def fichier_trop_volumineux(erreur):
+    return render_template(
+        "404.html", message="Fichier trop volumineux (5 Mo maximum)."
+    ), 413
 
 
 @app.errorhandler(404)

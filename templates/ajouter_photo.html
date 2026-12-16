@@ -2,25 +2,28 @@
 {% block titre %}Ajouter une photo - CinéFan{% endblock %}
 {% block contenu %}
     <p>
-        {% if cible_type == "personne" %}
-            <a href="{{ url_for('personnes.fiche', id_personne=id_cible) }}">Retour</a>
-        {% else %}
-            <a href="{{ url_for('oeuvres.fiche', id_oeuvre=id_cible) }}">Retour</a>
-        {% endif %}
+        <a href="{{ url_retour }}">Retour à la fiche</a>
     </p>
     <h1>Ajouter une photo</h1>
-    <form method="post">
+    <form method="post" enctype="multipart/form-data">
         <p>
-            <label for="libelle">Libelle :</label>
+            <label for="fichier">Image (JPEG, PNG ou WebP, 5 Mo maximum) :</label>
+            <br>
+            <input type="file"
+                   id="fichier"
+                   name="fichier"
+                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                   required>
+        </p>
+        <p>
+            <label for="libelle">Légende :</label>
+            <br>
             <input type="text" id="libelle" name="libelle" maxlength="255">
         </p>
         <p>
-            <label for="chemin">Chemin (relatif au dossier static, ex: img/personnes/photo.jpg) :</label>
-            <input type="text" id="chemin" name="chemin" required maxlength="255">
-        </p>
-        <p>
             <label>
-                <input type="checkbox" name="est_couverture"> Photo de couverture
+                <input type="checkbox" name="est_couverture">
+                Photo de couverture (remplace l'actuelle)
             </label>
         </p>
         <button type="submit">Ajouter la photo</button>
