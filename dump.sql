@@ -619,20 +619,20 @@ INSERT INTO Jouer (id_personne, id_personnage, id_film, id_saison, type_role) VA
 (15, 18, NULL, 18, 'doublage'),
 (15, 18, NULL, 19, 'doublage');
 
-INSERT INTO Commentaire (texte, id_utilisateur, id_saison, id_film) VALUES
-('Le film qui a lancé tout l''univers Marvel, toujours aussi efficace.', 1, NULL, 1),
-('Un final à la hauteur de dix ans de films.', 1, NULL, 20),
-('Robert Downey Jr. est parfait dans ce rôle.', 3, NULL, 1),
-('Beaucoup d''humour, c''est mon Thor préféré.', 3, NULL, 15),
-('Un classique de l''animation, on ne s''en lasse pas.', 3, NULL, 22),
-('Les voix originales sont excellentes.', 2, NULL, 22),
-('Une belle conclusion pour Jesse, à voir après la série.', 2, NULL, 23),
-('Une première saison qui pose tout : le ton, les personnages, la tension.', 1, 1, NULL),
-('On comprend vite pourquoi la série est devenue culte.', 3, 1, NULL),
-('Une dernière saison époustouflante.', 3, 5, NULL),
-('Plus lent que Breaking Bad, mais très bien écrit.', 1, 6, NULL),
-('Des dialogues cultes, à regarder épisode par épisode.', 2, 15, NULL),
-('Un concept original, surtout l''épisode avec Captain Carter.', 3, 17, NULL);
+INSERT INTO Commentaire (texte, id_utilisateur, id_saison, id_film, date_publication) VALUES
+('Le film qui a lancé tout l''univers Marvel, toujours aussi efficace.', 1, NULL, 1, CURRENT_TIMESTAMP - INTERVAL '14 days 2 hours'),
+('Un final à la hauteur de dix ans de films.', 1, NULL, 20, CURRENT_TIMESTAMP - INTERVAL '13 days 5 hours'),
+('Robert Downey Jr. est parfait dans ce rôle.', 3, NULL, 1, CURRENT_TIMESTAMP - INTERVAL '12 days 9 hours'),
+('Beaucoup d''humour, c''est mon Thor préféré.', 3, NULL, 15, CURRENT_TIMESTAMP - INTERVAL '10 days 20 hours'),
+('Un classique de l''animation, on ne s''en lasse pas.', 3, NULL, 22, CURRENT_TIMESTAMP - INTERVAL '9 days 1 hour'),
+('Les voix originales sont excellentes.', 2, NULL, 22, CURRENT_TIMESTAMP - INTERVAL '9 days 14 hours'),
+('Une belle conclusion pour Jesse, à voir après la série.', 2, NULL, 23, CURRENT_TIMESTAMP - INTERVAL '7 days 6 hours'),
+('Une première saison qui pose tout : le ton, les personnages, la tension.', 1, 1, NULL, CURRENT_TIMESTAMP - INTERVAL '6 days 11 hours'),
+('On comprend vite pourquoi la série est devenue culte.', 3, 1, NULL, CURRENT_TIMESTAMP - INTERVAL '5 days 22 hours'),
+('Une dernière saison époustouflante.', 3, 5, NULL, CURRENT_TIMESTAMP - INTERVAL '4 days 8 hours'),
+('Plus lent que Breaking Bad, mais très bien écrit.', 1, 6, NULL, CURRENT_TIMESTAMP - INTERVAL '3 days 16 hours'),
+('Des dialogues cultes, à regarder épisode par épisode.', 2, 15, NULL, CURRENT_TIMESTAMP - INTERVAL '2 days 4 hours'),
+('Un concept original, surtout l''épisode avec Captain Carter.', 3, 17, NULL, CURRENT_TIMESTAMP - INTERVAL '1 day 7 hours');
 
 INSERT INTO Apprecier (id_oeuvre, id_utilisateur) VALUES
 (1, 1),
