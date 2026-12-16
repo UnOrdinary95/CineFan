@@ -1,7 +1,11 @@
-# CinéFan
+<p align="center">
+  <img src="static/img/cinefan-icon.svg" alt="Icône CinéFan" width="100">
+</p>
 
-Site web pour les fans de cinéma.
-Projet de bases de données (L2 Informatique, Université Gustave Eiffel), réalisé avec Flask, psycopg2 et PostgreSQL 17.
+<h1 align="center">CinéFan</h1>
+
+<p align="center">Site web pour les fans de cinéma.</p>
+<p align="center">Projet de bases de données (L2 Informatique, Université Gustave Eiffel), réalisé avec Flask, psycopg2 et PostgreSQL 17.</p>
 
 ## Prérequis
 
@@ -79,5 +83,6 @@ templates/     # templates Jinja
 static/        # fichiers statiques
 routes/        # blueprints Flask
 queries/       # requêtes SQL
+utils/         # fonctions communes : sécurité, fichiers, recherche et décorateurs
 compose.yml    # conteneur PostgreSQL 17
 ```

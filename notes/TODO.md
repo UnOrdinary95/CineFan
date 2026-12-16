@@ -141,10 +141,10 @@ Cette partie couvre la création et la lecture. La modification et la suppressio
 | --- | --- | --- | --- |
 | Compléter les données (séries, spin-off, coréalisation, acteur réalisateur, changement de personnage, doublage) | UnOrdinary | oui | Séries (Breaking Bad, Better Call Saul, TWD, Kaamelott, What If...?), films d'animation avec doublage, spin-off, coréalisation, acteur-réalisateur. Reste à tester les cas de la partie 4. |
 | Documenter les limites du modèle (casting par saison, œuvre à la fois film et série) | UnOrdinary | oui | Documenté dans `notes/limites.md`. Le site ne crée jamais une œuvre à la fois film et série ; la base ne l'interdit pas (limite à citer dans le rapport). |
-| Produire le `dump.sql` final | UnOrdinary | non | |
+| Produire le `dump.sql` final | UnOrdinary | oui | Version actuelle considérée comme finale. |
 
 ### 9. À la fin, quand toutes les fonctionnalités sont faites
 
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
-| Feuille CSS commune dans `static/` (supprimer les styles inline) | UnOrdinary | non | |
+| Feuille CSS commune dans `static/` (supprimer les styles inline) | UnOrdinary | oui | `static/css/style.css` ; aucun style inline restant dans les templates. |
