@@ -11,8 +11,12 @@
         <tbody>
             {% for ligne in lignes %}
                 <tr>
-                    <td>{{ ligne.prenom }} {{ ligne.nom }}</td>
-                    <td>{{ ligne.genre }}</td>
+                    <td>
+                        <a href="{{ url_for('personnes.fiche', id_personne=ligne.id_personne) }}">{{ ligne.prenom }} {{ ligne.nom }}</a>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('genres.afficher', id_genre=ligne.id_genre) }}">{{ ligne.genre }}</a>
+                    </td>
                     <td>{{ ligne.nb_films }}</td>
                 </tr>
             {% endfor %}

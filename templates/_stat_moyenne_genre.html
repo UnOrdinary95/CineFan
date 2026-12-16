@@ -10,7 +10,9 @@
         <tbody>
             {% for ligne in lignes %}
                 <tr>
-                    <td>{{ ligne.genre }}</td>
+                    <td>
+                        <a href="{{ url_for('genres.afficher', id_genre=ligne.id_genre) }}">{{ ligne.genre }}</a>
+                    </td>
                     <td>{{ ligne.moyenne }}</td>
                 </tr>
             {% endfor %}
