@@ -12,28 +12,19 @@
         <p><em>Compte banni</em></p>
     {% endif %}
     <h2>Œuvres favorites ({{ favoris|length }})</h2>
-    {% if favoris %}
-        <ul>
-            {% for f in favoris %}
-                <li>
-                    <a href="{{ url_for('oeuvres.fiche', id_oeuvre=f[0]) }}">{{ f[1] }}</a>
-                    {% if f[2] %}({{ f[2] }}){% endif %}
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>Aucune œuvre favorite pour l'instant.</p>
-    {% endif %}
+    {% with oeuvres=favoris, vide="Aucune œuvre favorite pour l'instant." %}
+        {% include "_rangee_oeuvres.html" %}
+    {% endwith %}
     <h2>Commentaires ({{ commentaires|length }})</h2>
     {% if commentaires %}
-        {% for c in commentaires %}
+        {% for commentaire in commentaires %}
             <div>
                 <p>
-                    Sur <a href="{{ url_for('oeuvres.fiche', id_oeuvre=c[3]) }}">{{ c[4] }}</a>
-                    {% if c[5] %}- Saison {{ c[5] }}{% endif %}
-                    <small>({{ c[2].strftime("%d/%m/%Y à %H:%M") }})</small>
+                    Sur <a href="{{ url_for('oeuvres.fiche', id_oeuvre=commentaire.id_oeuvre) }}">{{ commentaire.titre }}</a>
+                    {% if commentaire.numero_saison %}- Saison {{ commentaire.numero_saison }}{% endif %}
+                    <small>({{ commentaire.date_publication.strftime("%d/%m/%Y à %H:%M") }})</small>
                 </p>
-                <p>{{ c[1] }}</p>
+                <p>{{ commentaire.texte }}</p>
             </div>
         {% endfor %}
     {% else %}

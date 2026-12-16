@@ -4,8 +4,8 @@
 - Route : `/profils/<int:id_utilisateur>` (blueprint `profils`).
 - Requêtes :
   - Infos utilisateur : `utilisateur_queries.trouver(id_utilisateur)` (nouvelle fonction ajoutée, `SELECT id_utilisateur, pseudo, email, mot_de_passe, est_moderateur, est_banni FROM Utilisateur WHERE id_utilisateur = %s`).
-  - Favoris : `SELECT o.id_oeuvre, o.titre, o.date_parution FROM Apprecier a JOIN Oeuvre o ON o.id_oeuvre = a.id_oeuvre WHERE a.id_utilisateur = %s ORDER BY o.titre`.
-  - Commentaires : requête avec `COALESCE(o.id_oeuvre, s.id_serie)` et `COALESCE(o.titre, so.titre)` pour afficher soit le film soit la série + le numéro de saison :
+  - Favoris (`profil_queries.favoris_utilisateur`) : `SELECT o.id_oeuvre, o.titre, o.date_parution FROM Apprecier a JOIN Oeuvre o ON o.id_oeuvre = a.id_oeuvre WHERE a.id_utilisateur = %s ORDER BY o.titre`.
+  - Commentaires (`profil_queries.commentaires_utilisateur`) : requête avec `COALESCE(o.id_oeuvre, s.id_serie)` et `COALESCE(o.titre, so.titre)` pour afficher soit le film soit la série + le numéro de saison :
     ```sql
     SELECT c.id_commentaire, c.texte, c.date_publication,
            COALESCE(o.id_oeuvre, s.id_serie) AS id_oeuvre,
