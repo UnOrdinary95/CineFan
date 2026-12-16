@@ -1,11 +1,8 @@
 {% extends "base.html" %}
 {% block titre %}{{ genre.libelle }} - CinéFan{% endblock %}
-{% block contenu %}
-    <p>
-        <a href="{{ url_for('main.index') }}">Retour à l'accueil</a>
-    </p>
-    <h1>Genre : {{ genre.libelle }}</h1>
-    <form method="get"
+{% block recherche %}
+    <form class="recherche-entete"
+          method="get"
           action="{{ url_for('genres.afficher', id_genre=genre.id_genre) }}">
         <input type="search"
                name="q"
@@ -13,6 +10,12 @@
                placeholder="Rechercher dans {{ genre.libelle }}">
         <button type="submit">Rechercher</button>
     </form>
+{% endblock %}
+{% block contenu %}
+    <p>
+        <a href="{{ url_for('main.index') }}">Retour à l'accueil</a>
+    </p>
+    <h1>Genre : {{ genre.libelle }}</h1>
     {% if recherche %}
         <h2>Résultats pour « {{ recherche }} »</h2>
     {% endif %}

@@ -1,0 +1,9 @@
+<li class="carte">
+    <a href="{{ url_for('oeuvres.fiche', id_oeuvre=oeuvre.id_oeuvre) }}">
+        <img src="{{ url_for('static', filename=oeuvre.chemin_couverture or 'img/pas_d_affiche.jpg') }}"
+             alt="Affiche de {{ oeuvre.titre }}"
+             loading="lazy">
+        <span>{{ oeuvre.titre }}</span>
+    </a>
+    {% if oeuvre.date_parution %}<small>{{ oeuvre.date_parution.year }}</small>{% endif %}
+</li>

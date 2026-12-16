@@ -79,11 +79,60 @@ header {
   align-items: flex-start;
 }
 
+.rangee {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding: 0 0 0.75rem;
+  margin: 0;
+  list-style: none;
+}
+
+.rangee > * {
+  flex: 0 0 auto;
+}
+
+.rangee .carte {
+  width: 160px;
+}
+
+.galerie img {
+  display: block;
+  height: 200px;
+  width: auto;
+}
+
+.entete-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.recherche-entete {
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  max-width: 480px;
+  margin: 0 1rem;
+}
+
+.recherche-entete input {
+  flex: 1;
+  min-width: 0;
+}
+
 .fiche h1 {
   margin-top: 0;
 }
 
+.fiche > div {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
 .fiche img {
+  flex: none;
   width: 240px;
   aspect-ratio: 2 / 3;
   object-fit: cover;
