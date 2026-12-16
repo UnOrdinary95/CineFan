@@ -16,4 +16,3 @@ def statistiques():
         moyennes_utilisateur=stats_queries.moyenne_messages_par_jour_par_utilisateur(),
         commentaires_utilisateur=stats_queries.commentaires_et_oeuvres_par_utilisateur(),
     )
-

@@ -11,57 +11,13 @@
     {% with lignes=moyennes_genre, voir_tout=false %}
         {% include "_stat_moyenne_genre.html" %}
     {% endwith %}
-        
-    <h2>Nombre d'œuvres par réalisateur</h2>
-    {% if oeuvres_realisateur %}
-        <table>
-            <tr><th>Réalisateur</th><th>Nombre d'œuvres</th></tr>
-            {% for r in oeuvres_realisateur %}
-                <tr>
-                    <td>{{ r.prenom }} {{ r.nom }}</td>
-                    <td>{{ r.nb_oeuvres }}</td>
-                </tr>
-            {% endfor %}
-        </table>
-    {% else %}
-        <p>Aucune donnée.</p>
-    {% endif %}
-
-    <h2>Nombre moyen de messages par jour</h2>
-    <p>Global : <strong>{{ moyenne_global }}</strong> message(s) par jour</p>
-
-    <h3>Par utilisateur</h3>
-    {% if moyennes_utilisateur %}
-        <table>
-            <tr><th>Utilisateur</th><th>Moyenne / jour</th></tr>
-            {% for m in moyennes_utilisateur %}
-                <tr>
-                    <td>{{ m.pseudo }}</td>
-                    <td>{{ m.moyenne }}</td>
-                </tr>
-            {% endfor %}
-        </table>
-    {% else %}
-        <p>Aucune donnée.</p>
-    {% endif %}
-
-    <h2>Commentaires et œuvres distinctes par utilisateur</h2>
-    {% if commentaires_utilisateur %}
-        <table>
-            <tr>
-                <th>Utilisateur</th>
-                <th>Commentaires</th>
-                <th>Œuvres distinctes</th>
-            </tr>
-            {% for c in commentaires_utilisateur %}
-                <tr>
-                    <td>{{ c.pseudo }}</td>
-                    <td>{{ c.nb_commentaires }}</td>
-                    <td>{{ c.nb_oeuvres_distinctes }}</td>
-                </tr>
-            {% endfor %}
-        </table>
-    {% else %}
-        <p>Aucune donnée.</p>
-    {% endif %}
+    {% with lignes=oeuvres_realisateur, voir_tout=false %}
+        {% include "_stat_oeuvres_realisateur.html" %}
+    {% endwith %}
+    {% with lignes=commentaires_utilisateur, voir_tout=false %}
+        {% include "_stat_commentaires_utilisateur.html" %}
+    {% endwith %}
+    {% with lignes=moyennes_utilisateur %}
+        {% include "_stat_messages_par_jour.html" %}
+    {% endwith %}
 {% endblock %}

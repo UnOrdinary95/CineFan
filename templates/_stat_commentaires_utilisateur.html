@@ -1,0 +1,28 @@
+<h2>Commentaires et œuvres distinctes par utilisateur</h2>
+{% if lignes %}
+    <table>
+        <thead>
+            <tr>
+                <th>Utilisateur</th>
+                <th>Commentaires</th>
+                <th>Œuvres distinctes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ligne in lignes %}
+                <tr>
+                    <td>{{ ligne.pseudo }}</td>
+                    <td>{{ ligne.nb_commentaires }}</td>
+                    <td>{{ ligne.nb_oeuvres_distinctes }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Aucune donnée.</p>
+{% endif %}
+{% if voir_tout %}
+    <p>
+        <a href="{{ url_for('stats.statistiques') }}">Voir tout</a>
+    </p>
+{% endif %}

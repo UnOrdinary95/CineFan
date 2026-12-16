@@ -6,3 +6,5 @@
 - Affichage : page `/statistiques` avec les tableaux complets (le sujet demande « pour chaque acteur et chaque genre »), et un encadré sur l'accueil avec les 10 premières lignes et un lien « Voir tout ». L'encadré est masqué pendant une recherche, pour ne pas exécuter les requêtes pour rien.
 - Chaque tableau est un template partiel (`_stat_*.html`) réutilisé par l'accueil et par la page : ajouter une statistique revient à écrire une requête, un partiel et une ligne `include`.
 - Le lien « Statistiques » est dans l'en-tête, sauf pour le super admin, qui reste enfermé sur son panneau.
+- Nombre moyen de messages par jour : nombre de commentaires divisé par le nombre de jours écoulés depuis le premier commentaire du site (jour du premier commentaire compris). La même durée sert pour le global et pour chaque utilisateur, donc les moyennes par utilisateur s'additionnent pour donner la moyenne globale. Diviser par le nombre de jours où quelqu'un a écrit gonflerait la moyenne.
+- Le top 10 de l'accueil comprend aussi le nombre d'œuvres par réalisateur et les commentaires par utilisateur ; la moyenne par jour n'est que sur la page `/statistiques`.
