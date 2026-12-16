@@ -35,7 +35,7 @@
                     <option value="{{ autre.id_oeuvre }}"
                             {% if autre.id_oeuvre|string == valeurs.get('id_origine', '') %}selected{% endif %}>
                         {{ autre.titre }}
-                        {% if autre.date_parution %}({{ autre.date_parution.year }}){% endif %}
+                        ({{ autre.date_parution.year }})
                     </option>
                 {% endfor %}
             </select>

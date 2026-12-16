@@ -27,11 +27,7 @@
             </p>
             <p>
                 <strong>Date de parution :</strong>
-                {% if oeuvre.date_parution %}
-                    {{ oeuvre.date_parution.strftime("%d/%m/%Y") }}
-                {% else %}
-                    inconnue
-                {% endif %}
+                {{ oeuvre.date_parution.strftime("%d/%m/%Y") }}
             </p>
             <p>
                 <strong>Genres :</strong>
@@ -209,7 +205,7 @@
                     {% for autre in oeuvres_pour_lien %}
                         <option value="{{ autre.id_oeuvre }}">
                             {{ autre.titre }}
-                            {% if autre.date_parution %}({{ autre.date_parution.year }}){% endif %}
+                            ({{ autre.date_parution.year }})
                         </option>
                     {% endfor %}
                 </select>

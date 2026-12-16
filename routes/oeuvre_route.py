@@ -165,9 +165,7 @@ def modification(id_oeuvre):
     if request.method == "GET":
         valeurs = {
             "titre": oeuvre.titre,
-            "date_parution": oeuvre.date_parution.isoformat()
-            if oeuvre.date_parution
-            else "",
+            "date_parution": oeuvre.date_parution.isoformat(),
             "synopsis": oeuvre.synopsis or "",
             "genres": [str(genre.id_genre) for genre in fiche.genres],
             "id_saga": str(oeuvre.id_saga or ""),

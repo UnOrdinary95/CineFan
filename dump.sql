@@ -44,7 +44,7 @@ CREATE TABLE Personnage(
 CREATE TABLE Oeuvre(
    id_oeuvre SERIAL PRIMARY KEY,
    titre VARCHAR(255) NOT NULL,
-   date_parution DATE,
+   date_parution DATE NOT NULL,
    synopsis TEXT,
    id_utilisateur INT REFERENCES Utilisateur(id_utilisateur) ON DELETE SET NULL,
    id_oeuvre_origine INT REFERENCES Oeuvre(id_oeuvre),

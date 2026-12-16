@@ -17,20 +17,20 @@ COUVERTURES = (
 class OeuvreCarte(NamedTuple):
     id_oeuvre: int
     titre: str
-    date_parution: date | None
+    date_parution: date
     chemin_couverture: str | None
 
 
 class OeuvreChoix(NamedTuple):
     id_oeuvre: int
     titre: str
-    date_parution: date | None
+    date_parution: date
 
 
 class OeuvreDetail(NamedTuple):
     id_oeuvre: int
     titre: str
-    date_parution: date | None
+    date_parution: date
     synopsis: str | None
     id_serie: int | None
     pseudo_auteur: str | None
@@ -244,6 +244,13 @@ def creer(titre, date_parution, synopsis, type_oeuvre, ids_genres, id_utilisateu
     try:
         with db.connect() as conn, conn.cursor() as cur:
             cur.execute(
+                "SELECT 1 FROM Oeuvre "
+                "WHERE LOWER(titre) = LOWER(%s) AND date_parution = %s",
+                (titre, date_parution),
+            )
+            if cur.fetchone() is not None:
+                return None
+            cur.execute(
                 "INSERT INTO Oeuvre (titre, date_parution, synopsis, id_utilisateur) "
                 "VALUES (%s, %s, %s, %s) RETURNING id_oeuvre",
                 (titre, date_parution, synopsis, id_utilisateur),
@@ -316,6 +323,13 @@ def modifier(
 ) -> bool:
     try:
         with db.connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                "SELECT 1 FROM Oeuvre WHERE LOWER(titre) = LOWER(%s) "
+                "AND date_parution = %s AND id_oeuvre <> %s",
+                (titre, date_parution, id_oeuvre),
+            )
+            if cur.fetchone() is not None:
+                return False
             cur.execute(
                 "UPDATE Oeuvre SET titre = %s, date_parution = %s, synopsis = %s, "
                 "id_oeuvre_origine = %s, type_lien = %s WHERE id_oeuvre = %s",

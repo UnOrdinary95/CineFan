@@ -22,7 +22,7 @@ class PhotoPersonne(NamedTuple):
 class RoleJoue(NamedTuple):
     id_oeuvre: int
     titre: str
-    date_parution: date | None
+    date_parution: date
     nom_personnage: str
     type_role: str
 
@@ -30,7 +30,7 @@ class RoleJoue(NamedTuple):
 class OeuvreRealisee(NamedTuple):
     id_oeuvre: int
     titre: str
-    date_parution: date | None
+    date_parution: date
 
 
 class FichePersonne(NamedTuple):
@@ -163,6 +163,13 @@ def creer(nom, prenom, naissance):
     try:
         with db.connect() as conn, conn.cursor() as cur:
             cur.execute(
+                "SELECT 1 FROM Personne WHERE LOWER(nom) = LOWER(%s) "
+                "AND LOWER(prenom) = LOWER(%s) AND naissance = %s",
+                (nom, prenom, naissance),
+            )
+            if cur.fetchone() is not None:
+                return None
+            cur.execute(
                 "INSERT INTO Personne (nom, prenom, naissance) "
                 "VALUES (%s, %s, %s) RETURNING id_personne",
                 (nom, prenom, naissance),
@@ -175,6 +182,14 @@ def creer(nom, prenom, naissance):
 def modifier(id_personne, nom, prenom, naissance) -> bool:
     try:
         with db.connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                "SELECT 1 FROM Personne WHERE LOWER(nom) = LOWER(%s) "
+                "AND LOWER(prenom) = LOWER(%s) AND naissance = %s "
+                "AND id_personne <> %s",
+                (nom, prenom, naissance, id_personne),
+            )
+            if cur.fetchone() is not None:
+                return False
             cur.execute(
                 "UPDATE Personne SET nom = %s, prenom = %s, naissance = %s "
                 "WHERE id_personne = %s",
