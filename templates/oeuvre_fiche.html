@@ -41,7 +41,7 @@
             <p>
                 <strong>Réalisateurs :</strong>
                 {% for personne in fiche.realisateurs %}
-                    {{ personne.prenom }} {{ personne.nom }}
+                    <a href="{{ url_for('personnes.fiche', id_personne=personne.id_personne) }}">{{ personne.prenom }} {{ personne.nom }}</a>
                     {%- if not loop.last %},{% endif %}
                 {% else %}
                     non renseignés
