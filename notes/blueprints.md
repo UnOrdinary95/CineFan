@@ -6,9 +6,3 @@
 - `main.py` les rassemble avec `app.register_blueprint(bp)`.
 - Le nom du blueprint préfixe celui de la route : `url_for("auth.inscription")`.
 - Les blueprints ne sont pas dans le cours (`flask_cm.pdf` met les routes sur `app`) : c'est un écart justifié par la lisibilité
-
-## Blueprints ajoutés par Olredytaken
-
-- `personnes` (`routes/personne_route.py`) : fiche, création, ajout casting, ajout réalisateur.
-- `profils` (`routes/profil_route.py`) : page profil public.
-- Enregistrés dans `main.py` via `app.register_blueprint(...)`.

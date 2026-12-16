@@ -97,7 +97,7 @@ Cette partie couvre la création et la lecture. La modification et la suppressio
 | --- | --- | --- | --- |
 | Fiche personne : filmographie (acteur et réalisateur), photos | Olredytaken | oui | Filmographie, photo de couverture et galerie des autres photos. Requêtes en `NamedTuple`. |
 | Création d'une fiche personne avec anti-doublon | Olredytaken | oui | Anti-doublon par `UNIQUE (nom, prenom, naissance)`. Liens depuis l'accueil et depuis les pages d'ajout au casting et de réalisateur. |
-| Ajout au casting (personnage, interprétation ou doublage) | Olredytaken | oui | Le personnage est créé depuis le champ texte, sans tenir compte de la casse. Pour une série, la saison se choisit dans le formulaire. Limite : un même acteur et un même personnage ne peuvent pas être en interprétation et en doublage (voir `notes/personnes.md`). |
+| Ajout au casting (personnage, interprétation ou doublage) | Olredytaken | oui | Le personnage est créé depuis le champ texte, sans tenir compte de la casse. Pour une série, la saison se choisit dans le formulaire. Limite : un même acteur et un même personnage ne peuvent pas être en interprétation et en doublage. |
 | Ajout d'un réalisateur à une œuvre | Olredytaken | oui | Choix dans les personnes existantes, avec la saison pour une série. |
 | Ajout de photos liées à une personne ou à une œuvre | Olredytaken | oui | Envoi d'un fichier (JPEG, PNG, WebP, 5 Mo) depuis la fiche d'une œuvre ou d'une personne, avec légende et case « couverture » qui remplace l'actuelle. Voir `notes/photos.md`. |
 
@@ -119,7 +119,7 @@ Cette partie couvre la création et la lecture. La modification et la suppressio
 | Compte super admin : créer et rétrograder des modérateurs | UnOrdinary | oui | Voir `notes/super_admin.md`. Panneau `/admin` avec recherche par pseudo, `before_request` qui enferme le super admin. |
 | Modifier une fiche d'œuvre : titre, date, genres, synopsis, saisons, saga, lien (UPDATE) | UnOrdinary | oui | Réservé aux modérateurs, page `/oeuvres/<id>/modification`. Le type film ou série n'est pas modifiable (le casting, les commentaires et les saisons y sont rattachés). Saisons modifiables et supprimables sur la même page. |
 | Modifier une fiche de personne : nom, prénom, naissance (UPDATE) | UnOrdinary | oui | Réservé aux modérateurs, page `/personnes/<id>/modification` (formulaire partagé avec la création, anti-doublon `UNIQUE (nom, prenom, naissance)`). |
-| Supprimer une personne (DELETE) | UnOrdinary | oui | Réservé aux modérateurs, avec page de confirmation (rôles, réalisations et photos supprimés en cascade). Les personnages joués restent dans `Personnage` : voir `notes/personnes.md`. |
+| Supprimer une personne (DELETE) | UnOrdinary | oui | Réservé aux modérateurs, avec page de confirmation (rôles, réalisations et photos supprimés en cascade). Les personnages joués restent dans `Personnage`. |
 | Supprimer une œuvre (DELETE) | UnOrdinary | oui | Réservé aux modérateurs, avec page de confirmation. Les œuvres dérivées sont détachées avant le `DELETE` : voir `notes/suppression_oeuvre.md`. |
 | Vérifier le bannissement à chaque requête, pas seulement à la connexion | UnOrdinary | oui | `before_request` `verifier_compte` : relit le statut et le rôle dans la base à chaque requête, déconnecte un compte banni, expose `g.est_moderateur`. |
 | Supprimer un commentaire quel que soit son auteur, depuis la fiche de l'œuvre (DELETE) | UnOrdinary | oui | Bouton « Supprimer (modération) » sur chaque commentaire de la fiche de l'œuvre, pour les modérateurs ; l'auteur garde « Supprimer mon commentaire ». Route d'Olredytaken réutilisée. |
@@ -140,7 +140,7 @@ Cette partie couvre la création et la lecture. La modification et la suppressio
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
 | Compléter les données (séries, spin-off, coréalisation, acteur réalisateur, changement de personnage, doublage) | UnOrdinary | oui | Séries (Breaking Bad, Better Call Saul, TWD, Kaamelott, What If...?), films d'animation avec doublage, spin-off, coréalisation, acteur-réalisateur. Reste à tester les cas de la partie 4. |
-| Documenter les limites du modèle (casting par saison, œuvre à la fois film et série) | UnOrdinary | oui | Documenté dans `notes/limite_casting_saison.md`. Le site ne crée jamais une œuvre à la fois film et série ; la base ne l'interdit pas (limite à citer dans le rapport). |
+| Documenter les limites du modèle (casting par saison, œuvre à la fois film et série) | UnOrdinary | oui | Documenté dans `notes/limites.md`. Le site ne crée jamais une œuvre à la fois film et série ; la base ne l'interdit pas (limite à citer dans le rapport). |
 | Produire le `dump.sql` final | UnOrdinary | non | |
 
 ### 9. À la fin, quand toutes les fonctionnalités sont faites
