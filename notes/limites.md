@@ -32,3 +32,12 @@
 ## Statistiques et jeu de données
 - Le nombre moyen de messages par jour est calculé depuis le premier commentaire du site jusqu'à aujourd'hui, pour le global comme par utilisateur.
 - Les dates des commentaires du `dump.sql` sont relatives au moment du chargement (`CURRENT_TIMESTAMP - INTERVAL ...`) : elles changent d'un chargement à l'autre.
+
+## Hors périmètre (choix assumé)
+Fonctionnalités que le sujet ne demande pas et qui ne sont donc volontairement pas faites :
+- Modifier son pseudo, son e-mail ou son mot de passe.
+- Supprimer un compte : le sujet demande au contraire de bannir un compte « sans détruire le compte ».
+- Choisir comme couverture une photo déjà présente dans la galerie (on envoie une nouvelle photo en cochant « couverture »), modifier ou supprimer une photo ou sa légende.
+- Modifier un commentaire (on peut seulement le supprimer).
+- Retirer ou modifier un rôle du casting ou une réalisation une fois ajoutés (rôle, saison).
+- Modifier ou supprimer une saga, un genre ou un personnage depuis le site.
