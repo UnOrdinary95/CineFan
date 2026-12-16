@@ -1,0 +1,26 @@
+<p>
+    <label for="nom">Nom :</label>
+    <input type="text"
+           id="nom"
+           name="nom"
+           value="{{ valeurs.get('nom', '') }}"
+           required
+           maxlength="50">
+</p>
+<p>
+    <label for="prenom">Prénom :</label>
+    <input type="text"
+           id="prenom"
+           name="prenom"
+           value="{{ valeurs.get('prenom', '') }}"
+           required
+           maxlength="50">
+</p>
+<p>
+    <label for="naissance">Date de naissance :</label>
+    <input type="date"
+           id="naissance"
+           name="naissance"
+           value="{{ valeurs.get('naissance', '') }}"
+           required>
+</p>

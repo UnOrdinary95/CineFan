@@ -7,6 +7,7 @@
     <h1>Ajouter un réalisateur pour "{{ oeuvre.titre }}"</h1>
     <form method="post"
           action="{{ url_for('personnes.ajouter_realisateur', id_oeuvre=oeuvre.id_oeuvre) }}">
+        {% include "_choix_saison.html" %}
         <p>
             <label for="id_personne">Réalisateur :</label>
             <select id="id_personne" name="id_personne" required>
@@ -17,4 +18,7 @@
         </p>
         <button type="submit">Ajouter comme réalisateur</button>
     </form>
+    <p>
+        Le réalisateur n'existe pas ? <a href="{{ url_for('personnes.creation') }}">Créer une personne</a>
+    </p>
 {% endblock %}

@@ -7,6 +7,7 @@
     <h1>Ajouter un acteur au casting de "{{ oeuvre.titre }}"</h1>
     <form method="post"
           action="{{ url_for('personnes.ajouter_casting', id_oeuvre=oeuvre.id_oeuvre) }}">
+        {% include "_choix_saison.html" %}
         <p>
             <label for="id_personne">Acteur :</label>
             <select id="id_personne" name="id_personne" required>
@@ -17,10 +18,15 @@
         </p>
         <p>
             <label for="nom_personnage">Personnage :</label>
-            <input type="text" id="nom_personnage" name="nom_personnage" list="personnages" required maxlength="50">
+            <input type="text"
+                   id="nom_personnage"
+                   name="nom_personnage"
+                   list="personnages"
+                   maxlength="50"
+                   required>
             <datalist id="personnages">
                 {% for pe in personnages %}
-                    <option value="{{ pe.nom_personnage }}">
+                    <option value="{{ pe.nom_personnage }}"></option>
                 {% endfor %}
             </datalist>
         </p>
@@ -33,4 +39,7 @@
         </p>
         <button type="submit">Ajouter au casting</button>
     </form>
+    <p>
+        L'acteur n'existe pas ? <a href="{{ url_for('personnes.creation') }}">Créer une personne</a>
+    </p>
 {% endblock %}

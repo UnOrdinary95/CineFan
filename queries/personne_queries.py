@@ -4,6 +4,7 @@ from typing import NamedTuple
 import psycopg2.errors
 
 import db
+from utils.recherche_utils import motif_recherche
 
 
 class PersonneDetail(NamedTuple):
@@ -46,6 +47,19 @@ class Personne(NamedTuple):
     nom: str
 
 
+class DependancesPersonne(NamedTuple):
+    nb_roles: int
+    nb_realisations: int
+    nb_photos: int
+
+
+class PersonneCarte(NamedTuple):
+    id_personne: int
+    prenom: str
+    nom: str
+    chemin_couverture: str | None
+
+
 class Personnage(NamedTuple):
     id_personnage: int
     nom_personnage: str
@@ -57,6 +71,24 @@ def lister() -> list[Personne]:
             "SELECT id_personne, prenom, nom FROM Personne ORDER BY nom, prenom"
         )
         return [Personne(*ligne) for ligne in cur.fetchall()]
+
+
+def lister_cartes(recherche=None) -> list[PersonneCarte]:
+    requete = (
+        "SELECT p.id_personne, p.prenom, p.nom, "
+        "(SELECT ph.chemin FROM Photo ph "
+        "WHERE ph.id_personne = p.id_personne AND ph.est_couverture "
+        "ORDER BY ph.id_photo LIMIT 1) AS chemin_couverture "
+        "FROM Personne p"
+    )
+    parametres = []
+    if recherche:
+        requete += " WHERE (p.prenom || ' ' || p.nom) ILIKE %s"
+        parametres.append(motif_recherche(recherche))
+    requete += " ORDER BY p.nom, p.prenom"
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(requete, parametres)
+        return [PersonneCarte(*ligne) for ligne in cur.fetchall()]
 
 
 def lister_personnages() -> list[Personnage]:
@@ -94,8 +126,8 @@ def trouver_fiche(id_personne) -> FichePersonne | None:
         with conn.cursor() as cur:
             cur.execute(
                 "SELECT id_photo, chemin FROM Photo "
-                "WHERE id_personne = %s "
-                "ORDER BY est_couverture DESC, id_photo",
+                "WHERE id_personne = %s AND NOT est_couverture "
+                "ORDER BY id_photo",
                 (id_personne,),
             )
             photos = [PhotoPersonne(*ligne) for ligne in cur.fetchall()]
@@ -128,8 +160,6 @@ def trouver_fiche(id_personne) -> FichePersonne | None:
 
 
 def creer(nom, prenom, naissance):
-    if len(nom) > 50 or len(prenom) > 50:
-        return None
     try:
         with db.connect() as conn, conn.cursor() as cur:
             cur.execute(
@@ -142,11 +172,41 @@ def creer(nom, prenom, naissance):
         return None
 
 
+def modifier(id_personne, nom, prenom, naissance) -> bool:
+    try:
+        with db.connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                "UPDATE Personne SET nom = %s, prenom = %s, naissance = %s "
+                "WHERE id_personne = %s",
+                (nom, prenom, naissance, id_personne),
+            )
+    except psycopg2.errors.UniqueViolation:
+        return False
+    return True
+
+
+def compter_dependances(id_personne) -> DependancesPersonne:
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT (SELECT COUNT(*) FROM Jouer WHERE id_personne = %s) AS nb_roles, "
+            "(SELECT COUNT(*) FROM Realiser WHERE id_personne = %s) AS nb_realisations, "
+            "(SELECT COUNT(*) FROM Photo WHERE id_personne = %s) AS nb_photos",
+            (id_personne, id_personne, id_personne),
+        )
+        return DependancesPersonne(*cur.fetchone())
+
+
+def supprimer(id_personne):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute("DELETE FROM Personne WHERE id_personne = %s", (id_personne,))
+
+
 def ajouter_casting(id_personne, id_oeuvre, nom_personnage, type_role, id_saison=None):
     try:
         with db.connect() as conn, conn.cursor() as cur:
             cur.execute(
-                "SELECT id_personnage FROM Personnage WHERE nom_personnage = %s",
+                "SELECT id_personnage FROM Personnage "
+                "WHERE LOWER(nom_personnage) = LOWER(%s)",
                 (nom_personnage,),
             )
             pers = cur.fetchone()
@@ -160,9 +220,7 @@ def ajouter_casting(id_personne, id_oeuvre, nom_personnage, type_role, id_saison
                 )
                 id_personnage = cur.fetchone()[0]
 
-            cur.execute(
-                "SELECT id_serie FROM Serie WHERE id_serie = %s", (id_oeuvre,)
-            )
+            cur.execute("SELECT id_serie FROM Serie WHERE id_serie = %s", (id_oeuvre,))
             est_serie = cur.fetchone() is not None
 
             if est_serie:
@@ -207,7 +265,7 @@ def ajouter_realisateur(id_personne, id_oeuvre, id_saison=None):
                     )
                     ligne = cur.fetchone()
                     if ligne is None:
-                        return False
+                        return "pas_de_saison"
                     id_saison = ligne[0]
                 cur.execute(
                     "INSERT INTO Realiser (id_personne, id_saison) VALUES (%s, %s)",
@@ -220,12 +278,4 @@ def ajouter_realisateur(id_personne, id_oeuvre, id_saison=None):
                 )
         return True
     except psycopg2.errors.UniqueViolation:
-        return False
-
-
-def ajouter_photo(libelle, chemin, est_couverture, id_personne=None, id_oeuvre=None):
-    with db.connect() as conn, conn.cursor() as cur:
-        cur.execute(
-            "INSERT INTO Photo (libelle, chemin, est_couverture, id_personne, id_oeuvre) VALUES (%s, %s, %s, %s, %s)",
-            (libelle, chemin, est_couverture, id_personne, id_oeuvre),
-        )
+        return "doublon"

@@ -15,18 +15,28 @@
         {% endif %}
         <div>
             <h1>{{ personne.prenom }} {{ personne.nom }}</h1>
+            {% if g.est_moderateur %}
+                <p>
+                    <a href="{{ url_for('personnes.modification', id_personne=personne.id_personne) }}">Modifier</a>
+                    <a href="{{ url_for('personnes.suppression', id_personne=personne.id_personne) }}">Supprimer</a>
+                </p>
+            {% endif %}
             <p><strong>Date de naissance :</strong> {{ personne.naissance.strftime("%d/%m/%Y") }}</p>
         </div>
     </div>
-    {% if fiche.photos|length > 1 %}
-    <h2>Galerie</h2>
-    <div class="galerie">
-        {% for p in fiche.photos[1:] %}
-            <img src="{{ url_for('static', filename=p.chemin) }}"
-                 alt="Photo de {{ personne.prenom }} {{ personne.nom }}"
-                 style="max-width: 200px; margin: 5px;">
-        {% endfor %}
+    {% if fiche.photos %}
+        <h2>Galerie</h2>
+        <div class="rangee galerie">
+            {% for p in fiche.photos %}
+                <img src="{{ url_for('static', filename=p.chemin) }}"
+                     alt="Photo de {{ personne.prenom }} {{ personne.nom }}">
+            {% endfor %}
         </div>
+    {% endif %}
+    {% if session.get("id_utilisateur") %}
+        <p>
+            <a href="{{ url_for('personnes.ajouter_photo_personne', id_personne=personne.id_personne) }}">+ Ajouter une photo</a>
+        </p>
     {% endif %}
     <h2>Carrière d'acteur</h2>
     {% if fiche.acteur_dans %}
