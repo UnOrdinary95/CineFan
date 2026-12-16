@@ -9,7 +9,8 @@ from flask import (
     url_for,
 )
 
-from queries import genre_queries, oeuvre_queries, saga_queries
+from queries import genre_queries, oeuvre_queries, photo_queries, saga_queries
+from utils import fichiers_utils
 from utils.decorateurs_utils import connexion_requise, moderateur_requis
 
 bp = Blueprint("oeuvres", __name__)
@@ -111,12 +112,9 @@ def creation():
 @bp.route("/oeuvres/<int:id_oeuvre>/saisons", methods=["POST"])
 @connexion_requise
 def ajouter_saison(id_oeuvre):
-    numero = request.form.get("numero", "")
     date_premiere_episode = request.form.get("date_premiere_episode", "") or None
-    if oeuvre_queries.ajouter_saison(id_oeuvre, numero, date_premiere_episode):
-        flash("Saison ajoutée.", "success")
-    else:
-        flash("Cette saison existe déjà.", "danger")
+    numero = oeuvre_queries.ajouter_saison(id_oeuvre, date_premiere_episode)
+    flash(f"Saison {numero} ajoutée.", "success")
     return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
 
 
@@ -279,7 +277,7 @@ def commenter(id_oeuvre):
     texte = request.form.get("texte", "").strip()
     id_saison = request.form.get("id_saison")
     if not texte:
-        flash("Le commentaire ne peut pas etre vide.", "danger")
+        flash("Le commentaire ne peut pas être vide.", "danger")
         return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
     if id_saison:
         ok = oeuvre_queries.ajouter_commentaire_saison(
@@ -290,9 +288,9 @@ def commenter(id_oeuvre):
             texte, session["id_utilisateur"], id_oeuvre
         )
     if ok:
-        flash("Commentaire publie !", "success")
+        flash("Commentaire publié.", "success")
     else:
-        flash("Vous avez deja commente ce volet.", "danger")
+        flash("Vous avez déjà commenté ce volet.", "danger")
     return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
 
 
@@ -300,7 +298,7 @@ def commenter(id_oeuvre):
 @connexion_requise
 def supprimer_commentaire(id_commentaire):
     oeuvre_queries.supprimer_commentaire(id_commentaire)
-    flash("Commentaire supprime.", "success")
+    flash("Commentaire supprimé.", "success")
     return redirect(request.referrer or url_for("main.index"))
 
 
@@ -309,24 +307,29 @@ def supprimer_commentaire(id_commentaire):
 def toggle_favori(id_oeuvre):
     ajoute = oeuvre_queries.toggle_favori(id_oeuvre, session["id_utilisateur"])
     if ajoute:
-        flash("Oeuvre ajoutee a vos favoris !", "success")
+        flash("Œuvre ajoutée à vos favoris.", "success")
     else:
-        flash("Oeuvre retiree de vos favoris.", "success")
+        flash("Œuvre retirée de vos favoris.", "success")
     return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
+
 
 @bp.route("/oeuvres/<int:id_oeuvre>/photo/ajouter", methods=["GET", "POST"])
 @connexion_requise
 def ajouter_photo_oeuvre(id_oeuvre):
+    url_retour = url_for("oeuvres.fiche", id_oeuvre=id_oeuvre)
     if request.method == "POST":
-        libelle = request.form.get("libelle", "").strip() or None
-        chemin = request.form.get("chemin", "").strip()
-        est_couverture = request.form.get("est_couverture") == "on"
-        if not chemin:
-            flash("Le chemin de la photo est obligatoire.", "danger")
+        chemin = fichiers_utils.enregistrer_image(
+            request.files.get("fichier"), "oeuvres"
+        )
+        if chemin is None:
+            flash("Choisissez une image JPEG, PNG ou WebP.", "danger")
         else:
-            oeuvre_queries.ajouter_photo(
-                libelle, chemin, est_couverture, id_oeuvre=id_oeuvre
+            photo_queries.ajouter(
+                request.form.get("libelle", "").strip() or None,
+                chemin,
+                request.form.get("est_couverture") == "on",
+                id_oeuvre=id_oeuvre,
             )
-            flash("Photo ajoutee.", "success")
-            return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
-    return render_template("ajouter_photo.html", cible_type="oeuvre", id_cible=id_oeuvre)
+            flash("Photo ajoutée.", "success")
+            return redirect(url_retour)
+    return render_template("ajouter_photo.html", url_retour=url_retour)

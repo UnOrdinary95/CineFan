@@ -64,6 +64,21 @@ class OeuvreDerivee(NamedTuple):
     type_lien: str
 
 
+class ActeurCasting(NamedTuple):
+    id_personne: int
+    prenom: str
+    nom: str
+    nom_personnage: str
+    type_role: str
+
+
+class PhotoOeuvre(NamedTuple):
+    id_photo: int
+    libelle: str | None
+    chemin: str
+    est_couverture: bool
+
+
 class FicheOeuvre(NamedTuple):
     oeuvre: OeuvreDetail
     genres: list[Genre]
@@ -81,20 +96,6 @@ class Commentaire(NamedTuple):
     date_publication: object
     id_utilisateur: int
     pseudo: str
-
-
-class ActeurCasting(NamedTuple):
-    id_personne: int
-    prenom: str
-    nom: str
-    nom_personnage: str
-    type_role: str
-
-class PhotoOeuvre(NamedTuple):
-    id_photo: int
-    libelle: str | None
-    chemin: str
-    est_couverture: bool
 
 
 def lister(recherche=None, id_genre=None) -> list[OeuvreCarte]:
@@ -133,12 +134,12 @@ def lister_pour_lien(id_oeuvre) -> list[OeuvreChoix]:
         return [OeuvreChoix(*ligne) for ligne in cur.fetchall()]
 
 
-def photos_oeuvre(id_oeuvre):
+def photos_oeuvre(id_oeuvre) -> list[PhotoOeuvre]:
     with db.connect() as conn, conn.cursor() as cur:
         cur.execute(
             "SELECT id_photo, libelle, chemin, est_couverture FROM Photo "
-            "WHERE id_oeuvre = %s "
-            "ORDER BY est_couverture DESC, id_photo",
+            "WHERE id_oeuvre = %s AND NOT est_couverture "
+            "ORDER BY id_photo",
             (id_oeuvre,),
         )
         return [PhotoOeuvre(*ligne) for ligne in cur.fetchall()]
@@ -253,6 +254,11 @@ def creer(titre, date_parution, synopsis, type_oeuvre, ids_genres, id_utilisateu
             id_oeuvre = ligne[0]
             if type_oeuvre == "serie":
                 cur.execute("INSERT INTO Serie (id_serie) VALUES (%s)", (id_oeuvre,))
+                cur.execute(
+                    "INSERT INTO Saison (numero, date_premiere_episode, id_serie) "
+                    "VALUES (1, %s, %s)",
+                    (date_parution, id_oeuvre),
+                )
             else:
                 cur.execute("INSERT INTO Film (id_film) VALUES (%s)", (id_oeuvre,))
             for id_genre in ids_genres:
@@ -265,17 +271,15 @@ def creer(titre, date_parution, synopsis, type_oeuvre, ids_genres, id_utilisateu
     return id_oeuvre
 
 
-def ajouter_saison(id_serie, numero, date_premiere_episode) -> bool:
-    try:
-        with db.connect() as conn, conn.cursor() as cur:
-            cur.execute(
-                "INSERT INTO Saison (numero, date_premiere_episode, id_serie) "
-                "VALUES (%s, %s, %s)",
-                (numero, date_premiere_episode, id_serie),
-            )
-    except psycopg2.errors.UniqueViolation:
-        return False
-    return True
+def ajouter_saison(id_serie, date_premiere_episode) -> int:
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "INSERT INTO Saison (numero, date_premiere_episode, id_serie) "
+            "SELECT COALESCE(MAX(numero), 0) + 1, %s, %s FROM Saison "
+            "WHERE id_serie = %s RETURNING numero",
+            (date_premiere_episode, id_serie, id_serie),
+        )
+        return cur.fetchone()[0]
 
 
 def ajouter_lien(id_oeuvre, id_origine, type_lien) -> bool:
@@ -345,15 +349,6 @@ def modifier_saison(id_serie, id_saison, numero, date_premiere_episode) -> bool:
         return False
     return True
 
-
-def photos_oeuvre(id_oeuvre):
-    with db.connect() as conn, conn.cursor() as cur:
-        cur.execute(
-            "SELECT id_photo, libelle, chemin, est_couverture FROM Photo "
-            "WHERE id_oeuvre = %s ORDER BY est_couverture DESC, id_photo",
-            (id_oeuvre,),
-        )
-        return [PhotoOeuvre(*ligne) for ligne in cur.fetchall()]
 
 def supprimer_saison(id_serie, id_saison):
     with db.connect() as conn, conn.cursor() as cur:
@@ -475,32 +470,3 @@ def toggle_favori(id_oeuvre, id_utilisateur):
             (id_oeuvre, id_utilisateur),
         )
         return True
-
-
-def favoris_utilisateur(id_utilisateur):
-    with db.connect() as conn, conn.cursor() as cur:
-        cur.execute(
-            "SELECT o.id_oeuvre, o.titre, o.date_parution "
-            "FROM Apprecier a JOIN Oeuvre o ON o.id_oeuvre = a.id_oeuvre "
-            "WHERE a.id_utilisateur = %s ORDER BY o.titre",
-            (id_utilisateur,),
-        )
-        return cur.fetchall()
-
-
-def commentaires_utilisateur(id_utilisateur):
-    with db.connect() as conn, conn.cursor() as cur:
-        cur.execute(
-            "SELECT c.id_commentaire, c.texte, c.date_publication, "
-            "COALESCE(o.id_oeuvre, s.id_serie) AS id_oeuvre, "
-            "COALESCE(o.titre, so.titre) AS titre, "
-            "s.numero "
-            "FROM Commentaire c "
-            "LEFT JOIN Oeuvre o ON o.id_oeuvre = c.id_film "
-            "LEFT JOIN Saison s ON s.id_saison = c.id_saison "
-            "LEFT JOIN Oeuvre so ON so.id_oeuvre = s.id_serie "
-            "WHERE c.id_utilisateur = %s "
-            "ORDER BY c.date_publication DESC",
-            (id_utilisateur,),
-        )
-        return cur.fetchall()

@@ -17,3 +17,6 @@
 - Route : `/commentaires/<int:id_commentaire>/supprimer` (POST).
 - Requête : `DELETE FROM Commentaire WHERE id_commentaire = %s`.
 - Le bouton n'apparaît dans le template que si `session['id_utilisateur'] == c.id_utilisateur`. Le modérateur peut supprimer n'importe quel commentaire depuis son panneau (section 6 du TODO).
+## Suppression par un modérateur
+- Sur la fiche d'une œuvre, chaque commentaire (film, ou saison d'une série) a un bouton de suppression pour son auteur (« Supprimer mon commentaire ») et pour les modérateurs (« Supprimer (modération) », sur ceux des autres). Le partiel `_bouton_suppression_commentaire.html` est inclus aux deux endroits.
+- La route `/commentaires/<id>/supprimer` est la même pour les deux cas : elle exige d'être connecté, mais ne compare pas l'auteur côté serveur. Le bouton n'apparaît que pour l'auteur ou un modérateur.
