@@ -286,7 +286,8 @@ def ajouter_saison(id_serie, date_premiere_episode) -> int:
             "WHERE id_serie = %s RETURNING numero",
             (date_premiere_episode, id_serie, id_serie),
         )
-        return cur.fetchone()[0]
+        ligne = cur.fetchone()
+    return ligne[0] if ligne else 0
 
 
 def ajouter_lien(id_oeuvre, id_origine, type_lien) -> bool:
@@ -461,10 +462,11 @@ def est_favori(id_oeuvre, id_utilisateur):
         return cur.fetchone() is not None
 
 
-def compter_favoris(id_oeuvre):
+def compter_favoris(id_oeuvre) -> int:
     with db.connect() as conn, conn.cursor() as cur:
         cur.execute("SELECT COUNT(*) FROM Apprecier WHERE id_oeuvre = %s", (id_oeuvre,))
-        return cur.fetchone()[0]
+        ligne = cur.fetchone()
+    return ligne[0] if ligne else 0
 
 
 def toggle_favori(id_oeuvre, id_utilisateur):

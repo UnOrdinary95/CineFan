@@ -174,7 +174,8 @@ def creer(nom, prenom, naissance):
                 "VALUES (%s, %s, %s) RETURNING id_personne",
                 (nom, prenom, naissance),
             )
-            return cur.fetchone()[0]
+            ligne = cur.fetchone()
+            return ligne[0] if ligne else None
     except psycopg2.errors.UniqueViolation:
         return None
 
@@ -208,7 +209,8 @@ def compter_dependances(id_personne) -> DependancesPersonne:
             "(SELECT COUNT(*) FROM Photo WHERE id_personne = %s) AS nb_photos",
             (id_personne, id_personne, id_personne),
         )
-        return DependancesPersonne(*cur.fetchone())
+        ligne = cur.fetchone()
+    return DependancesPersonne(*ligne) if ligne else DependancesPersonne(0, 0, 0)
 
 
 def supprimer(id_personne):
@@ -233,7 +235,8 @@ def ajouter_casting(id_personne, id_oeuvre, nom_personnage, type_role, id_saison
                     "RETURNING id_personnage",
                     (nom_personnage,),
                 )
-                id_personnage = cur.fetchone()[0]
+                ligne = cur.fetchone()
+                id_personnage = ligne[0] if ligne else 0
 
             cur.execute("SELECT id_serie FROM Serie WHERE id_serie = %s", (id_oeuvre,))
             est_serie = cur.fetchone() is not None
