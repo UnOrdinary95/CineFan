@@ -20,6 +20,8 @@ from routes.genre_route import bp as bp_genres
 from routes.main_route import bp as bp_main
 from routes.moderation_route import bp as bp_moderation
 from routes.oeuvre_route import bp as bp_oeuvres
+from routes.personne_route import bp as bp_personnes
+from routes.profil_route import bp as bp_profils
 from routes.stats_route import bp as bp_stats
 
 try:
@@ -31,6 +33,7 @@ else:
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", secrets.token_hex(32))
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
 app.register_blueprint(bp_admin)
 app.register_blueprint(bp_moderation)
@@ -39,6 +42,8 @@ app.register_blueprint(bp_auth)
 app.register_blueprint(bp_genres)
 app.register_blueprint(bp_oeuvres)
 app.register_blueprint(bp_stats)
+app.register_blueprint(bp_personnes)
+app.register_blueprint(bp_profils)
 
 
 POINTS_ENTREE_SUPER_ADMIN = {"admin.panneau", "admin.promouvoir", "admin.retrograder"}
@@ -66,6 +71,13 @@ def verifier_compte():
         return redirect(url_for("auth.connexion"))
     g.est_moderateur = droits.est_moderateur
     return None
+
+
+@app.errorhandler(413)
+def fichier_trop_volumineux(erreur):
+    return render_template(
+        "404.html", message="Fichier trop volumineux (5 Mo maximum)."
+    ), 413
 
 
 @app.errorhandler(404)

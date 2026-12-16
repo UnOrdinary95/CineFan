@@ -1,0 +1,12 @@
+{% if connecte and (c.id_utilisateur == session["id_utilisateur"] or g.est_moderateur) %}
+    <form method="post"
+          action="{{ url_for('oeuvres.supprimer_commentaire', id_commentaire=c.id_commentaire) }}">
+        <button type="submit">
+            {% if c.id_utilisateur == session["id_utilisateur"] %}
+                Supprimer mon commentaire
+            {% else %}
+                Supprimer (modération)
+            {% endif %}
+        </button>
+    </form>
+{% endif %}

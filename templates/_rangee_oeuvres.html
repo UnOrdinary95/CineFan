@@ -1,0 +1,9 @@
+{% if oeuvres %}
+    <ul class="rangee">
+        {% for oeuvre in oeuvres %}
+            {% include "_carte_oeuvre.html" %}
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>{{ vide or "Aucune œuvre trouvée." }}</p>
+{% endif %}

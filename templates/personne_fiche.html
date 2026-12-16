@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% set personne = fiche.personne %}
+{% block titre %}{{ personne.prenom }} {{ personne.nom }} - CinéFan{% endblock %}
+{% block contenu %}
+    <p>
+        <a href="{{ url_for('main.index') }}">Retour à l'accueil</a>
+    </p>
+    <div class="fiche">
+        {% if fiche.photo %}
+            <img src="{{ url_for('static', filename=fiche.photo.chemin) }}"
+                 alt="{{ personne.prenom }} {{ personne.nom }}">
+        {% else %}
+            <img src="{{ url_for('static', filename='img/pas_d_affiche.jpg') }}"
+                 alt="Pas de photo">
+        {% endif %}
+        <div>
+            <h1>{{ personne.prenom }} {{ personne.nom }}</h1>
+            {% if g.est_moderateur %}
+                <p>
+                    <a href="{{ url_for('personnes.modification', id_personne=personne.id_personne) }}">Modifier</a>
+                    <a href="{{ url_for('personnes.suppression', id_personne=personne.id_personne) }}">Supprimer</a>
+                </p>
+            {% endif %}
+            <p><strong>Date de naissance :</strong> {{ personne.naissance.strftime("%d/%m/%Y") }}</p>
+        </div>
+    </div>
+    {% if fiche.photos %}
+        <h2>Galerie</h2>
+        <div class="rangee galerie">
+            {% for p in fiche.photos %}
+                <img src="{{ url_for('static', filename=p.chemin) }}"
+                     alt="Photo de {{ personne.prenom }} {{ personne.nom }}">
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% if session.get("id_utilisateur") %}
+        <p>
+            <a href="{{ url_for('personnes.ajouter_photo_personne', id_personne=personne.id_personne) }}">+ Ajouter une photo</a>
+        </p>
+    {% endif %}
+    <h2>Carrière d'acteur</h2>
+    {% if fiche.acteur_dans %}
+        <ul>
+            {% for a in fiche.acteur_dans %}
+                <li>
+                    <a href="{{ url_for('oeuvres.fiche', id_oeuvre=a.id_oeuvre) }}">{{ a.titre }}</a>
+                    ({{ a.date_parution }}) - joue <em>{{ a.nom_personnage }}</em> ({{ a.type_role }})
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Aucun rôle d'acteur enregistré.</p>
+    {% endif %}
+    <h2>Carrière de réalisateur</h2>
+    {% if fiche.realisateur_de %}
+        <ul>
+            {% for r in fiche.realisateur_de %}
+                <li>
+                    <a href="{{ url_for('oeuvres.fiche', id_oeuvre=r.id_oeuvre) }}">{{ r.titre }}</a>
+                    ({{ r.date_parution }})
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Aucune réalisation enregistrée.</p>
+    {% endif %}
+{% endblock %}

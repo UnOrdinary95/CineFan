@@ -1,0 +1,26 @@
+<h2>Nombre d'œuvres par réalisateur</h2>
+{% if lignes %}
+    <table>
+        <thead>
+            <tr>
+                <th>Réalisateur</th>
+                <th>Œuvres</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ligne in lignes %}
+                <tr>
+                    <td>{{ ligne.prenom }} {{ ligne.nom }}</td>
+                    <td>{{ ligne.nb_oeuvres }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Aucune donnée.</p>
+{% endif %}
+{% if voir_tout %}
+    <p>
+        <a href="{{ url_for('stats.statistiques') }}">Voir tout</a>
+    </p>
+{% endif %}

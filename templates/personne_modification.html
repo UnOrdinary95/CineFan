@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titre %}Modifier {{ personne.prenom }} {{ personne.nom }} - CinéFan{% endblock %}
+{% block contenu %}
+    <p>
+        <a href="{{ url_for('personnes.fiche', id_personne=personne.id_personne) }}">Retour à la fiche</a>
+    </p>
+    <h1>Modifier la personne</h1>
+    <form method="post"
+          action="{{ url_for('personnes.modification', id_personne=personne.id_personne) }}">
+        {% include "_champs_personne.html" %}
+        <button type="submit">Enregistrer les modifications</button>
+    </form>
+{% endblock %}

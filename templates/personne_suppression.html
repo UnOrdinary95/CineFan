@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titre %}Supprimer {{ personne.prenom }} {{ personne.nom }} - CinéFan{% endblock %}
+{% block contenu %}
+    <h1>Supprimer {{ personne.prenom }} {{ personne.nom }} ?</h1>
+    <p>Cette action est définitive. Seront supprimés avec la personne :</p>
+    <ul>
+        <li>{{ dependances.nb_roles }} rôle{{ "s" if dependances.nb_roles > 1 }} dans des œuvres ;</li>
+        <li>{{ dependances.nb_realisations }} réalisation{{ "s" if dependances.nb_realisations > 1 }} ;</li>
+        <li>{{ dependances.nb_photos }} photo{{ "s" if dependances.nb_photos > 1 }}.</li>
+    </ul>
+    <p>Les œuvres, elles, ne sont pas supprimées.</p>
+    <form method="post"
+          action="{{ url_for('personnes.suppression', id_personne=personne.id_personne) }}">
+        <button type="submit">Confirmer la suppression</button>
+        <a href="{{ url_for('personnes.fiche', id_personne=personne.id_personne) }}">Annuler</a>
+    </form>
+{% endblock %}

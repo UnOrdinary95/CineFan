@@ -12,13 +12,30 @@
             <div class="conteneur entete">
                 <a class="logo" href="{{ url_for('main.index') }}">CinéFan</a>
                 {% block navigation %}
+                    {% if not session.get("super_admin") %}
+                        {% block recherche %}
+                            <form class="recherche-entete"
+                                  method="get"
+                                  action="{{ url_for('main.index') }}">
+                                <input type="search"
+                                       name="q"
+                                       value="{{ recherche }}"
+                                       placeholder="Rechercher une œuvre ou une personne">
+                                <button type="submit">Rechercher</button>
+                            </form>
+                        {% endblock %}
+                    {% endif %}
                     <nav>
                         {% if not session.get("super_admin") %}
                             <a href="{{ url_for('stats.statistiques') }}">Statistiques</a>
                         {% endif %}
                         {% if session.get("pseudo") %}
                             {% if g.est_moderateur %}<a href="{{ url_for('moderation.panneau') }}">Modération</a>{% endif %}
-                            <span>{{ session['pseudo'] }}</span>
+                            {% if session.get("id_utilisateur") %}
+                                <a href="{{ url_for('profils.afficher', id_utilisateur=session['id_utilisateur']) }}">{{ session['pseudo'] }}</a>
+                            {% else %}
+                                <span>{{ session['pseudo'] }}</span>
+                            {% endif %}
                             <form class="formulaire-en-ligne"
                                   method="post"
                                   action="{{ url_for('auth.deconnexion') }}">

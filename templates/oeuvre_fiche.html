@@ -51,6 +51,31 @@
                     non renseignés
                 {% endfor %}
             </p>
+            <p>
+                <strong>Casting :</strong>
+            </p>
+            {% if fiche.casting %}
+                <ul>
+                    {% for acteur in fiche.casting %}
+                        <li>
+                            <a href="{{ url_for('personnes.fiche', id_personne=acteur.id_personne) }}">
+                                {{ acteur.prenom }} {{ acteur.nom }}
+                            </a>
+                            joue <em>{{ acteur.nom_personnage }}</em>
+                            ({{ acteur.type_role }})
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Aucun acteur renseigné.</p>
+            {% endif %}
+            {% if connecte %}
+                <p>
+                    <a href="{{ url_for('personnes.ajouter_casting', id_oeuvre=oeuvre.id_oeuvre) }}">
+                        + Ajouter un acteur au casting
+                    </a>
+                </p>
+            {% endif %}
             {% if oeuvre.titre_saga %}
                 <p>
                     <strong>Saga :</strong> {{ oeuvre.titre_saga }}
@@ -99,6 +124,22 @@
             </p>
         </div>
     </div>
+    <h2>Photos</h2>
+    {% if fiche.photos %}
+        <div class="rangee galerie">
+            {% for p in fiche.photos %}
+                <img src="{{ url_for('static', filename=p.chemin) }}"
+                     alt="{{ p.libelle or oeuvre.titre }}">
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>Aucune photo.</p>
+    {% endif %}
+    {% if connecte %}
+        <p>
+            <a href="{{ url_for('oeuvres.ajouter_photo_oeuvre', id_oeuvre=oeuvre.id_oeuvre) }}">+ Ajouter une photo</a>
+        </p>
+    {% endif %}
     {% if oeuvre.type_oeuvre == "serie" %}
         <h2>Saisons</h2>
         {% if fiche.saisons %}
@@ -120,16 +161,13 @@
         {% if connecte %}
             <form method="post"
                   action="{{ url_for('oeuvres.ajouter_saison', id_oeuvre=oeuvre.id_oeuvre) }}">
-                <h3>Ajouter une saison</h3>
-                <p>
-                    <label for="numero">Numéro</label>
-                    <input type="number" id="numero" name="numero" min="1" max="99" required>
-                </p>
+                {% set prochaine = fiche.saisons[-1].numero + 1 if fiche.saisons else 1 %}
+                <h3>Ajouter la saison {{ prochaine }}</h3>
                 <p>
                     <label for="date_premiere_episode">Date du premier épisode</label>
                     <input type="date" id="date_premiere_episode" name="date_premiere_episode">
                 </p>
-                <button type="submit">Ajouter la saison</button>
+                <button type="submit">Ajouter la saison {{ prochaine }}</button>
             </form>
         {% endif %}
     {% endif %}
@@ -182,6 +220,68 @@
     {% if not connecte %}
         <p>
             <a href="{{ url_for('auth.connexion') }}">Connectez-vous</a> pour compléter cette fiche.
+        </p>
+    {% endif %}
+    <h2>Favoris</h2>
+    <p>{{ nb_favoris }} personne(s) apprécient cette œuvre</p>
+    {% if connecte %}
+        <form method="post"
+              action="{{ url_for('oeuvres.toggle_favori', id_oeuvre=oeuvre.id_oeuvre) }}">
+            <button type="submit">
+                {% if est_favori %}
+                    Retirer des favoris
+                {% else %}
+                    Ajouter aux favoris
+                {% endif %}
+            </button>
+        </form>
+    {% endif %}
+    {% if oeuvre.type_oeuvre == "serie" %}
+        <h2>Commentaires par saison</h2>
+        {% for saison in fiche.saisons %}
+            <div>
+                <h3>Saison {{ saison.numero }}</h3>
+                {% if connecte %}
+                    <form method="post"
+                          action="{{ url_for('oeuvres.commenter', id_oeuvre=oeuvre.id_oeuvre) }}">
+                        <input type="hidden" name="id_saison" value="{{ saison.id_saison }}">
+                        <textarea name="texte" required placeholder="Votre avis sur cette saison…"></textarea>
+                        <button type="submit">Publier</button>
+                    </form>
+                {% endif %}
+                {% for c in commentaires_saisons[saison.id_saison] %}
+                    <p>
+                        <strong><a href="{{ url_for('profils.afficher', id_utilisateur=c.id_utilisateur) }}">{{ c.pseudo }}</a></strong>
+                        ({{ c.date_publication.strftime("%d/%m/%Y à %H:%M") }}) : {{ c.texte }}
+                    </p>
+                    {% include "_bouton_suppression_commentaire.html" %}
+                {% else %}
+                    <p>Aucun commentaire pour cette saison.</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <h2>Commentaires</h2>
+        {% if connecte %}
+            <form method="post"
+                  action="{{ url_for('oeuvres.commenter', id_oeuvre=oeuvre.id_oeuvre) }}">
+                <textarea name="texte" required placeholder="Votre avis..."></textarea>
+                <button type="submit">Publier</button>
+            </form>
+        {% endif %}
+        {% for c in commentaires %}
+            <p>
+                <strong><a href="{{ url_for('profils.afficher', id_utilisateur=c.id_utilisateur) }}">{{ c.pseudo }}</a></strong>
+                ({{ c.date_publication.strftime("%d/%m/%Y à %H:%M") }}) : {{ c.texte }}
+            </p>
+            {% include "_bouton_suppression_commentaire.html" %}
+        {% else %}
+            <p>Soyez le premier à commenter ce film.</p>
+        {% endfor %}
+    {% endif %}
+    {% if connecte %}
+        <p>
+            <a href="{{ url_for('personnes.ajouter_realisateur', id_oeuvre=oeuvre.id_oeuvre) }}">+ Ajouter un réalisateur</a>
         </p>
     {% endif %}
 {% endblock %}

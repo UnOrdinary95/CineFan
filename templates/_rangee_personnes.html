@@ -1,0 +1,16 @@
+{% if personnes %}
+    <ul class="rangee">
+        {% for personne in personnes %}
+            <li class="carte">
+                <a href="{{ url_for('personnes.fiche', id_personne=personne.id_personne) }}">
+                    <img src="{{ url_for('static', filename=personne.chemin_couverture or 'img/pas_d_affiche.jpg') }}"
+                         alt="Portrait de {{ personne.prenom }} {{ personne.nom }}"
+                         loading="lazy">
+                    <span>{{ personne.prenom }} {{ personne.nom }}</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>Aucune personne trouvée.</p>
+{% endif %}

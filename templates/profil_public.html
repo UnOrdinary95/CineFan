@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titre %}Profil de {{ utilisateur.pseudo }} - CinéFan{% endblock %}
+{% block contenu %}
+    <p>
+        <a href="{{ url_for('main.index') }}">Retour à l'accueil</a>
+    </p>
+    <h1>Profil de {{ utilisateur.pseudo }}</h1>
+    {% if utilisateur.est_moderateur %}
+        <p><em>Modérateur</em></p>
+    {% endif %}
+    {% if utilisateur.est_banni %}
+        <p><em>Compte banni</em></p>
+    {% endif %}
+    <h2>Œuvres favorites ({{ favoris|length }})</h2>
+    {% with oeuvres=favoris, vide="Aucune œuvre favorite pour l'instant." %}
+        {% include "_rangee_oeuvres.html" %}
+    {% endwith %}
+    <h2>Commentaires ({{ commentaires|length }})</h2>
+    {% if commentaires %}
+        {% for commentaire in commentaires %}
+            <div>
+                <p>
+                    Sur <a href="{{ url_for('oeuvres.fiche', id_oeuvre=commentaire.id_oeuvre) }}">{{ commentaire.titre }}</a>
+                    {% if commentaire.numero_saison %}- Saison {{ commentaire.numero_saison }}{% endif %}
+                    <small>({{ commentaire.date_publication.strftime("%d/%m/%Y à %H:%M") }})</small>
+                </p>
+                <p>{{ commentaire.texte }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Aucun commentaire.</p>
+    {% endif %}
+{% endblock %}

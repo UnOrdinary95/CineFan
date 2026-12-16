@@ -1,0 +1,12 @@
+{% if oeuvre.type_oeuvre == "serie" %}
+    {% if saisons %}
+        <p>
+            <label for="id_saison">Saison :</label>
+            <select id="id_saison" name="id_saison" required>
+                {% for saison in saisons %}<option value="{{ saison.id_saison }}">Saison {{ saison.numero }}</option>{% endfor %}
+            </select>
+        </p>
+    {% else %}
+        <p>Cette série n'a aucune saison : ajoutez-en une sur sa fiche avant de continuer.</p>
+    {% endif %}
+{% endif %}

@@ -1,0 +1,26 @@
+<h2>Nombre moyen de messages par jour</h2>
+<p>
+    Sur l'ensemble du site : <strong>{{ moyenne_global }}</strong> message(s) par jour
+    (depuis le premier commentaire).
+</p>
+<h3>Par utilisateur</h3>
+{% if lignes %}
+    <table>
+        <thead>
+            <tr>
+                <th>Utilisateur</th>
+                <th>Messages par jour</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ligne in lignes %}
+                <tr>
+                    <td>{{ ligne.pseudo }}</td>
+                    <td>{{ ligne.moyenne }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>Aucune donnée.</p>
+{% endif %}

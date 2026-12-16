@@ -9,7 +9,8 @@ from flask import (
     url_for,
 )
 
-from queries import genre_queries, oeuvre_queries, saga_queries
+from queries import genre_queries, oeuvre_queries, photo_queries, saga_queries
+from utils import fichiers_utils
 from utils.decorateurs_utils import connexion_requise, moderateur_requis
 
 bp = Blueprint("oeuvres", __name__)
@@ -33,12 +34,32 @@ def fiche(id_oeuvre):
         sagas = saga_queries.lister()
     if connecte and contenu.oeuvre.id_origine is None:
         oeuvres_pour_lien = oeuvre_queries.lister_pour_lien(id_oeuvre)
+
+    commentaires = []
+    commentaires_saisons = {}
+    if contenu.oeuvre.type_oeuvre == "serie":
+        for saison in contenu.saisons:
+            commentaires_saisons[saison.id_saison] = oeuvre_queries.commentaires_saison(
+                saison.id_saison
+            )
+    else:
+        commentaires = oeuvre_queries.commentaires_film(id_oeuvre)
+
+    nb_favoris = oeuvre_queries.compter_favoris(id_oeuvre)
+    est_favori = False
+    if connecte:
+        est_favori = oeuvre_queries.est_favori(id_oeuvre, session["id_utilisateur"])
+
     return render_template(
         "oeuvre_fiche.html",
         fiche=contenu,
         sagas=sagas,
         oeuvres_pour_lien=oeuvres_pour_lien,
         types_lien=TYPES_LIEN,
+        commentaires=commentaires,
+        commentaires_saisons=commentaires_saisons,
+        nb_favoris=nb_favoris,
+        est_favori=est_favori,
     )
 
 
@@ -91,12 +112,9 @@ def creation():
 @bp.route("/oeuvres/<int:id_oeuvre>/saisons", methods=["POST"])
 @connexion_requise
 def ajouter_saison(id_oeuvre):
-    numero = request.form.get("numero", "")
     date_premiere_episode = request.form.get("date_premiere_episode", "") or None
-    if oeuvre_queries.ajouter_saison(id_oeuvre, numero, date_premiere_episode):
-        flash("Saison ajoutée.", "success")
-    else:
-        flash("Cette saison existe déjà.", "danger")
+    numero = oeuvre_queries.ajouter_saison(id_oeuvre, date_premiere_episode)
+    flash(f"Saison {numero} ajoutée.", "success")
     return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
 
 
@@ -251,3 +269,67 @@ def suppression(id_oeuvre):
         fiche=fiche,
         nb_commentaires=oeuvre_queries.compter_commentaires(id_oeuvre),
     )
+
+
+@bp.route("/oeuvres/<int:id_oeuvre>/commenter", methods=["POST"])
+@connexion_requise
+def commenter(id_oeuvre):
+    texte = request.form.get("texte", "").strip()
+    id_saison = request.form.get("id_saison")
+    if not texte:
+        flash("Le commentaire ne peut pas être vide.", "danger")
+        return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
+    if id_saison:
+        ok = oeuvre_queries.ajouter_commentaire_saison(
+            texte, session["id_utilisateur"], id_saison
+        )
+    else:
+        ok = oeuvre_queries.ajouter_commentaire_film(
+            texte, session["id_utilisateur"], id_oeuvre
+        )
+    if ok:
+        flash("Commentaire publié.", "success")
+    else:
+        flash("Vous avez déjà commenté ce volet.", "danger")
+    return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
+
+
+@bp.route("/commentaires/<int:id_commentaire>/supprimer", methods=["POST"])
+@connexion_requise
+def supprimer_commentaire(id_commentaire):
+    oeuvre_queries.supprimer_commentaire(id_commentaire)
+    flash("Commentaire supprimé.", "success")
+    return redirect(request.referrer or url_for("main.index"))
+
+
+@bp.route("/oeuvres/<int:id_oeuvre>/favori", methods=["POST"])
+@connexion_requise
+def toggle_favori(id_oeuvre):
+    ajoute = oeuvre_queries.toggle_favori(id_oeuvre, session["id_utilisateur"])
+    if ajoute:
+        flash("Œuvre ajoutée à vos favoris.", "success")
+    else:
+        flash("Œuvre retirée de vos favoris.", "success")
+    return redirect(url_for("oeuvres.fiche", id_oeuvre=id_oeuvre))
+
+
+@bp.route("/oeuvres/<int:id_oeuvre>/photo/ajouter", methods=["GET", "POST"])
+@connexion_requise
+def ajouter_photo_oeuvre(id_oeuvre):
+    url_retour = url_for("oeuvres.fiche", id_oeuvre=id_oeuvre)
+    if request.method == "POST":
+        chemin = fichiers_utils.enregistrer_image(
+            request.files.get("fichier"), "oeuvres"
+        )
+        if chemin is None:
+            flash("Choisissez une image JPEG, PNG ou WebP.", "danger")
+        else:
+            photo_queries.ajouter(
+                request.form.get("libelle", "").strip() or None,
+                chemin,
+                request.form.get("est_couverture") == "on",
+                id_oeuvre=id_oeuvre,
+            )
+            flash("Photo ajoutée.", "success")
+            return redirect(url_retour)
+    return render_template("ajouter_photo.html", url_retour=url_retour)

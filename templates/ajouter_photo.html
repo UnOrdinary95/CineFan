@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titre %}Ajouter une photo - CinéFan{% endblock %}
+{% block contenu %}
+    <p>
+        <a href="{{ url_retour }}">Retour à la fiche</a>
+    </p>
+    <h1>Ajouter une photo</h1>
+    <form method="post" enctype="multipart/form-data">
+        <p>
+            <label for="fichier">Image (JPEG, PNG ou WebP, 5 Mo maximum) :</label>
+            <br>
+            <input type="file"
+                   id="fichier"
+                   name="fichier"
+                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                   required>
+        </p>
+        <p>
+            <label for="libelle">Légende :</label>
+            <br>
+            <input type="text" id="libelle" name="libelle" maxlength="255">
+        </p>
+        <p>
+            <label>
+                <input type="checkbox" name="est_couverture">
+                Photo de couverture (remplace l'actuelle)
+            </label>
+        </p>
+        <button type="submit">Ajouter la photo</button>
+    </form>
+{% endblock %}

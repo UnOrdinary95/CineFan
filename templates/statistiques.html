@@ -11,4 +11,13 @@
     {% with lignes=moyennes_genre, voir_tout=false %}
         {% include "_stat_moyenne_genre.html" %}
     {% endwith %}
+    {% with lignes=oeuvres_realisateur, voir_tout=false %}
+        {% include "_stat_oeuvres_realisateur.html" %}
+    {% endwith %}
+    {% with lignes=commentaires_utilisateur, voir_tout=false %}
+        {% include "_stat_commentaires_utilisateur.html" %}
+    {% endwith %}
+    {% with lignes=moyennes_utilisateur %}
+        {% include "_stat_messages_par_jour.html" %}
+    {% endwith %}
 {% endblock %}

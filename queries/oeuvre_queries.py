@@ -64,6 +64,21 @@ class OeuvreDerivee(NamedTuple):
     type_lien: str
 
 
+class ActeurCasting(NamedTuple):
+    id_personne: int
+    prenom: str
+    nom: str
+    nom_personnage: str
+    type_role: str
+
+
+class PhotoOeuvre(NamedTuple):
+    id_photo: int
+    libelle: str | None
+    chemin: str
+    est_couverture: bool
+
+
 class FicheOeuvre(NamedTuple):
     oeuvre: OeuvreDetail
     genres: list[Genre]
@@ -71,6 +86,16 @@ class FicheOeuvre(NamedTuple):
     saisons: list[Saison]
     films_saga: list[OeuvreCarte]
     derivees: list[OeuvreDerivee]
+    casting: list[ActeurCasting]
+    photos: list[PhotoOeuvre]
+
+
+class Commentaire(NamedTuple):
+    id_commentaire: int
+    texte: str
+    date_publication: object
+    id_utilisateur: int
+    pseudo: str
 
 
 def lister(recherche=None, id_genre=None) -> list[OeuvreCarte]:
@@ -107,6 +132,17 @@ def lister_pour_lien(id_oeuvre) -> list[OeuvreChoix]:
             (id_oeuvre,),
         )
         return [OeuvreChoix(*ligne) for ligne in cur.fetchall()]
+
+
+def photos_oeuvre(id_oeuvre) -> list[PhotoOeuvre]:
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT id_photo, libelle, chemin, est_couverture FROM Photo "
+            "WHERE id_oeuvre = %s AND NOT est_couverture "
+            "ORDER BY id_photo",
+            (id_oeuvre,),
+        )
+        return [PhotoOeuvre(*ligne) for ligne in cur.fetchall()]
 
 
 def trouver_fiche(id_oeuvre) -> FicheOeuvre | None:
@@ -186,7 +222,22 @@ def trouver_fiche(id_oeuvre) -> FicheOeuvre | None:
             )
             derivees = [OeuvreDerivee(*ligne) for ligne in cur.fetchall()]
 
-    return FicheOeuvre(oeuvre, genres, realisateurs, saisons, films_saga, derivees)
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT DISTINCT p.id_personne, p.prenom, p.nom, pers.nom_personnage, j.type_role "
+                "FROM Jouer j JOIN Personne p ON p.id_personne = j.id_personne "
+                "JOIN Personnage pers ON pers.id_personnage = j.id_personnage "
+                "WHERE j.id_film = %s OR j.id_saison IN (SELECT id_saison FROM Saison "
+                "WHERE id_serie = %s) ORDER BY p.nom, p.prenom",
+                (id_oeuvre, id_oeuvre),
+            )
+            casting = [ActeurCasting(*ligne) for ligne in cur.fetchall()]
+
+        photos = photos_oeuvre(id_oeuvre)
+
+        return FicheOeuvre(
+            oeuvre, genres, realisateurs, saisons, films_saga, derivees, casting, photos
+        )
 
 
 def creer(titre, date_parution, synopsis, type_oeuvre, ids_genres, id_utilisateur):
@@ -203,6 +254,11 @@ def creer(titre, date_parution, synopsis, type_oeuvre, ids_genres, id_utilisateu
             id_oeuvre = ligne[0]
             if type_oeuvre == "serie":
                 cur.execute("INSERT INTO Serie (id_serie) VALUES (%s)", (id_oeuvre,))
+                cur.execute(
+                    "INSERT INTO Saison (numero, date_premiere_episode, id_serie) "
+                    "VALUES (1, %s, %s)",
+                    (date_parution, id_oeuvre),
+                )
             else:
                 cur.execute("INSERT INTO Film (id_film) VALUES (%s)", (id_oeuvre,))
             for id_genre in ids_genres:
@@ -215,17 +271,15 @@ def creer(titre, date_parution, synopsis, type_oeuvre, ids_genres, id_utilisateu
     return id_oeuvre
 
 
-def ajouter_saison(id_serie, numero, date_premiere_episode) -> bool:
-    try:
-        with db.connect() as conn, conn.cursor() as cur:
-            cur.execute(
-                "INSERT INTO Saison (numero, date_premiere_episode, id_serie) "
-                "VALUES (%s, %s, %s)",
-                (numero, date_premiere_episode, id_serie),
-            )
-    except psycopg2.errors.UniqueViolation:
-        return False
-    return True
+def ajouter_saison(id_serie, date_premiere_episode) -> int:
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "INSERT INTO Saison (numero, date_premiere_episode, id_serie) "
+            "SELECT COALESCE(MAX(numero), 0) + 1, %s, %s FROM Saison "
+            "WHERE id_serie = %s RETURNING numero",
+            (date_premiere_episode, id_serie, id_serie),
+        )
+        return cur.fetchone()[0]
 
 
 def ajouter_lien(id_oeuvre, id_origine, type_lien) -> bool:
@@ -324,3 +378,95 @@ def supprimer(id_oeuvre):
             (id_oeuvre,),
         )
         cur.execute("DELETE FROM Oeuvre WHERE id_oeuvre = %s", (id_oeuvre,))
+
+
+def commentaires_film(id_film):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT c.id_commentaire, c.texte, c.date_publication, c.id_utilisateur, u.pseudo "
+            "FROM Commentaire c "
+            "JOIN Utilisateur u ON u.id_utilisateur = c.id_utilisateur "
+            "WHERE c.id_film = %s ORDER BY c.date_publication DESC",
+            (id_film,),
+        )
+        return [Commentaire(*ligne) for ligne in cur.fetchall()]
+
+
+def commentaires_saison(id_saison):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT c.id_commentaire, c.texte, c.date_publication, "
+            "c.id_utilisateur, u.pseudo "
+            "FROM Commentaire c "
+            "JOIN Utilisateur u ON u.id_utilisateur = c.id_utilisateur "
+            "WHERE c.id_saison = %s ORDER BY c.date_publication DESC",
+            (id_saison,),
+        )
+        return [Commentaire(*ligne) for ligne in cur.fetchall()]
+
+
+def ajouter_commentaire_film(texte, id_utilisateur, id_film):
+    try:
+        with db.connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO Commentaire (texte, id_utilisateur, id_film) "
+                "VALUES (%s, %s, %s)",
+                (texte, id_utilisateur, id_film),
+            )
+        return True
+    except psycopg2.errors.UniqueViolation:
+        return False
+
+
+def ajouter_commentaire_saison(texte, id_utilisateur, id_saison):
+    try:
+        with db.connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO Commentaire (texte, id_utilisateur, id_saison) "
+                "VALUES (%s, %s, %s)",
+                (texte, id_utilisateur, id_saison),
+            )
+        return True
+    except psycopg2.errors.UniqueViolation:
+        return False
+
+
+def supprimer_commentaire(id_commentaire):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "DELETE FROM Commentaire WHERE id_commentaire = %s", (id_commentaire,)
+        )
+
+
+def est_favori(id_oeuvre, id_utilisateur):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT 1 FROM Apprecier WHERE id_oeuvre = %s AND id_utilisateur = %s",
+            (id_oeuvre, id_utilisateur),
+        )
+        return cur.fetchone() is not None
+
+
+def compter_favoris(id_oeuvre):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT COUNT(*) FROM Apprecier WHERE id_oeuvre = %s", (id_oeuvre,))
+        return cur.fetchone()[0]
+
+
+def toggle_favori(id_oeuvre, id_utilisateur):
+    with db.connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT 1 FROM Apprecier WHERE id_oeuvre = %s AND id_utilisateur = %s",
+            (id_oeuvre, id_utilisateur),
+        )
+        if cur.fetchone():
+            cur.execute(
+                "DELETE FROM Apprecier WHERE id_oeuvre = %s AND id_utilisateur = %s",
+                (id_oeuvre, id_utilisateur),
+            )
+            return False
+        cur.execute(
+            "INSERT INTO Apprecier (id_oeuvre, id_utilisateur) VALUES (%s, %s)",
+            (id_oeuvre, id_utilisateur),
+        )
+        return True

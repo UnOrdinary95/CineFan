@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titre %}Ajouter une personne - CinéFan{% endblock %}
+{% block contenu %}
+    <p>
+        <a href="{{ url_for('main.index') }}">Retour à l'accueil</a>
+    </p>
+    <h1>Ajouter une personne</h1>
+    <form method="post" action="{{ url_for('personnes.creation') }}">
+        {% include "_champs_personne.html" %}
+        <button type="submit">Ajouter la personne</button>
+    </form>
+{% endblock %}
