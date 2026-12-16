@@ -47,6 +47,11 @@
                     non renseignés
                 {% endfor %}
             </p>
+            {% if connecte %}
+                <p>
+                    <a href="{{ url_for('personnes.ajouter_realisateur', id_oeuvre=oeuvre.id_oeuvre) }}">+ Ajouter un réalisateur</a>
+                </p>
+            {% endif %}
             <p>
                 <strong>Casting :</strong>
             </p>
@@ -54,9 +59,7 @@
                 <ul>
                     {% for acteur in fiche.casting %}
                         <li>
-                            <a href="{{ url_for('personnes.fiche', id_personne=acteur.id_personne) }}">
-                                {{ acteur.prenom }} {{ acteur.nom }}
-                            </a>
+                            <a href="{{ url_for('personnes.fiche', id_personne=acteur.id_personne) }}">{{ acteur.prenom }} {{ acteur.nom }}</a>
                             joue <em>{{ acteur.nom_personnage }}</em>
                             ({{ acteur.type_role }})
                         </li>
@@ -274,10 +277,5 @@
         {% else %}
             <p>Soyez le premier à commenter ce film.</p>
         {% endfor %}
-    {% endif %}
-    {% if connecte %}
-        <p>
-            <a href="{{ url_for('personnes.ajouter_realisateur', id_oeuvre=oeuvre.id_oeuvre) }}">+ Ajouter un réalisateur</a>
-        </p>
     {% endif %}
 {% endblock %}
