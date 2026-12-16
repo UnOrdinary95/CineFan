@@ -64,14 +64,14 @@ Olredytaken s'en inspire pour les parties du même type (personnes, commentaires
 | `secret_key` hors du code en clair, retirer `debug=True` | UnOrdinary | oui | `SECRET_KEY` lue dans `.env` (voir `README.md`). Plus de `debug=True`. |
 | Intégrer les données MCU dans `dump.sql` (sans le `TRUNCATE`) et corriger les chemins des affiches | UnOrdinary | oui | 21 films du binôme, avec affiches recadrées en 400x600, réalisateurs, casting et saga. Insertions réécrites pour le schéma actuel (`id_film`, `id_saison`). |
 | Remplacer les faux mots de passe du dump par de vrais hashs bcrypt | UnOrdinary | oui | Hashs bcrypt posés pour alice, john et chloe (mot de passe = pseudo). `verifier` renvoie `False` pour un hash invalide au lieu de planter (erreur 500). |
-| Relire la version migrée de son code | Olredytaken | non | |
+| Relire la version migrée de son code | Olredytaken | oui | Relue par Olredytaken après la migration. |
 
 ### 2. Templates et ergonomie
 
 | Tâche | Responsable | Fait | Note |
 | --- | --- | --- | --- |
 | `base.html` (héritage) : en-tête, navigation, flash, pied de page | UnOrdinary | oui | |
-| Navigation sans cul-de-sac, aucun identifiant à saisir dans une URL | UnOrdinary | en partie | Liens de retour présents sur l'inscription, la connexion, la création, un genre et la fiche. À compléter avec les nouvelles pages, puis à vérifier sur tout le site à la fin. |
+| Navigation sans cul-de-sac, aucun identifiant à saisir dans une URL | UnOrdinary | oui | Vérifié en parcourant le site uniquement par les liens, comme visiteur, utilisateur et modérateur (337 pages visitées) : aucune page sans lien vers l'accueil, aucun lien mort, et toutes les pages atteignables sans taper d'URL (hors pages réservées au rôle). |
 | Pages d'erreur 404 (œuvre, personne, utilisateur introuvable) | UnOrdinary | oui | |
 
 ### 3. Œuvres, volets, genres (partie de référence)
