@@ -14,7 +14,10 @@ def enregistrer_image(fichier, sous_dossier):
     if extension not in EXTENSIONS_IMAGE:
         return None
     nom = secrets.token_hex(8) + extension
-    dossier = os.path.join(current_app.static_folder, "img", sous_dossier)
+    dossier_statique = current_app.static_folder
+    if dossier_statique is None:
+        raise RuntimeError("Le dossier statique de l'application n'est pas configuré.")
+    dossier = os.path.join(dossier_statique, "img", sous_dossier)
     os.makedirs(dossier, exist_ok=True)
     fichier.save(os.path.join(dossier, nom))
     return f"img/{sous_dossier}/{nom}"
